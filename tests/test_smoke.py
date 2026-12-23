@@ -30,3 +30,13 @@ def test_readme_tables_match_demo_output():
         # an earlier version split off the title and compared an empty string: always passed
         assert len(rows) >= 4, study
         assert "\n".join(rows) in readme, study
+
+
+def test_frozen_task_files_are_unchanged():
+    from pathlib import Path
+
+    from agent_patterns.evalloop import frozen
+
+    for tasks in (Path(__file__).parents[1] / "patterns").glob("*/tasks.jsonl"):
+        if (tasks.parent / "FROZEN").exists():
+            assert frozen(tasks), tasks
