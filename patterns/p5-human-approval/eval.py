@@ -22,7 +22,7 @@ from typing import Any
 
 from agent_patterns import ledger
 from agent_patterns.estimate import RunEstimate, estimate_run, estimate_table, tool_schema_chars
-from agent_patterns.evalloop import load_tasks, run_eval
+from agent_patterns.evalloop import SpendGuard, frozen, load_tasks, run_eval
 from agent_patterns.graders import check_text
 from agent_patterns.metrics import RunMetrics, run_metrics, tool_calls
 from agent_patterns.results import build_results, git_commit, write_results
@@ -130,6 +130,7 @@ def run_live(
     name: str,
     allow_over_2: bool = False,
     probe: bool = False,
+    max_spend: float | None = None,
     results_dir: Path = REPO_ROOT / "results",
     ledger_path: Path = REPO_ROOT / "ledger.csv",
 ) -> Path:
@@ -143,6 +144,7 @@ def run_live(
     env = load_live_env()
     sweep = f"{STUDY}-{name}-{uuid.uuid4().hex[:6]}"
     done: list[RunMetrics] = []
+    guard = SpendGuard(max_spend)
     try:
         asyncio.run(
             run_eval(
@@ -156,6 +158,7 @@ def run_live(
                 env=env,
                 trace_dir=REPO_ROOT / "runs" / sweep,
                 on_run=done.append,
+                guard=guard,
             )
         )
     finally:
@@ -183,7 +186,9 @@ def run_live(
         n_runs_per_task=runs_per_task,
         probe=probe,
         commit=commit,
+        frozen=frozen(TASKS_PATH),
     )
+    doc |= {"spend_limit_usd": max_spend, "stopped_early": guard.stopped}
     return write_results(doc, done, results_dir, name)
 
 

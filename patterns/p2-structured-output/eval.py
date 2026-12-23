@@ -16,7 +16,7 @@ from typing import Any
 from agent_patterns import ledger
 from agent_patterns.api_runner import ApiRun
 from agent_patterns.estimate import RunEstimate, estimate_run, estimate_table
-from agent_patterns.evalloop import load_tasks
+from agent_patterns.evalloop import SpendGuard, SpendStop, frozen, load_tasks
 from agent_patterns.metrics import RunMetrics
 from agent_patterns.results import build_results, git_commit, write_results
 from agent_patterns.runner import DEV_MODEL, REPO_ROOT, load_live_env
@@ -82,12 +82,19 @@ async def run_eval(
     runs_per_task: int,
     arms: list[str] | None = None,
     on_run: Callable[[RunMetrics], None] | None = None,
+    guard: SpendGuard | None = None,
 ) -> list[RunMetrics]:
     out = []
-    for task in tasks:
-        for arm in arms or list(ARMS):
-            for rep in range(runs_per_task):
+    guard = guard or SpendGuard(None)
+    for rep in range(runs_per_task):
+        for task in tasks:
+            for arm in arms or list(ARMS):
+                try:
+                    guard.check()
+                except SpendStop:
+                    return out
                 m = await run_one(client, task, arm, rep, model)
+                guard.add(m.cost_usd)
                 out.append(m)
                 if on_run:
                     on_run(m)
@@ -134,6 +141,7 @@ def run_live(
     name: str,
     allow_over_2: bool = False,
     probe: bool = False,
+    max_spend: float | None = None,
     results_dir: Path = REPO_ROOT / "results",
     ledger_path: Path = REPO_ROOT / "ledger.csv",
 ) -> Path:
@@ -149,9 +157,10 @@ def run_live(
 
     client = AsyncAnthropic(api_key=key)
     done: list[RunMetrics] = []
+    guard = SpendGuard(max_spend)
     sweep = f"{STUDY}-{name}-{uuid.uuid4().hex[:6]}"
     try:
-        asyncio.run(run_eval(client, tasks, model, runs_per_task, on_run=done.append))
+        asyncio.run(run_eval(client, tasks, model, runs_per_task, on_run=done.append, guard=guard))
     finally:
         if done:
             ledger.append_row(
@@ -178,5 +187,7 @@ def run_live(
         n_runs_per_task=runs_per_task,
         probe=probe,
         commit=commit,
+        frozen=frozen(TASKS_PATH),
     )
+    doc |= {"spend_limit_usd": max_spend, "stopped_early": guard.stopped}
     return write_results(doc, done, results_dir, name)

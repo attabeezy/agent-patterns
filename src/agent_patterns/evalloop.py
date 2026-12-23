@@ -18,6 +18,45 @@ MakeSpec = Callable[[dict[str, Any], str, int, float], tuple[AgentSpec, Any]]
 GradeFn = Callable[[dict[str, Any], RunRecord, AgentSpec, Any], tuple[bool, str, dict[str, int]]]
 
 
+class SpendStop(Exception):
+    """Raised inside a sweep when the next run could cross the hard spend limit."""
+
+
+class SpendGuard:
+    """Hard stop for a sweep: refuse the next run when spend so far plus twice the most
+    expensive run seen could cross the limit. No limit means no check."""
+
+    def __init__(self, limit_usd: float | None):
+        self.limit = limit_usd
+        self.spent = 0.0
+        self.max_run = 0.0
+        self.stopped = False
+
+    def check(self) -> None:
+        if self.limit is not None and self.spent + 2 * self.max_run > self.limit:
+            self.stopped = True
+            raise SpendStop(f"spent ${self.spent:.4f} of ${self.limit:.2f}; stopping")
+
+    def add(self, cost: float) -> None:
+        self.spent += cost
+        self.max_run = max(self.max_run, cost)
+
+
+def frozen(tasks_path: Path) -> bool:
+    """True if FROZEN next to tasks.jsonl records this exact file's sha256. A FROZEN file that
+    does not match raises: frozen tasks must not change."""
+    import hashlib
+
+    marker = Path(tasks_path).parent / "FROZEN"
+    if not marker.exists():
+        return False
+    info = json.loads(marker.read_text())
+    sha = hashlib.sha256(Path(tasks_path).read_bytes()).hexdigest()
+    if info["tasks_sha256"] != sha:
+        raise RuntimeError(f"{tasks_path} changed after it was frozen on {info['date']}")
+    return True
+
+
 def load_tasks(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in Path(path).read_text().splitlines() if line.strip()]
 
@@ -35,11 +74,19 @@ async def run_eval(
     env: dict[str, str] | None = None,
     trace_dir: Path | None = None,
     on_run: Callable[[RunMetrics], None] | None = None,
+    guard: SpendGuard | None = None,
 ) -> list[RunMetrics]:
+    """Repetition is the outer loop, so a hard stop leaves whole repetitions of every task
+    and arm rather than some tasks fully run and others not at all."""
     out: list[RunMetrics] = []
-    for task in tasks:
-        for arm, make_spec in arms.items():
-            for rep in range(runs_per_task):
+    guard = guard or SpendGuard(None)
+    for rep in range(runs_per_task):
+        for task in tasks:
+            for arm, make_spec in arms.items():
+                try:
+                    guard.check()
+                except SpendStop:
+                    return out
                 spec, tool_env = make_spec(task, model, max_turns, budget_per_run)
                 stream = stream_for(task, arm, rep) if stream_for else live_stream
                 run_id = f"{task['id']}-{arm}-{rep}"
@@ -63,6 +110,7 @@ async def run_eval(
                     if trace_dir is not None:
                         record.trace.write(Path(trace_dir) / f"{run_id}.jsonl")
                 out.append(m)
+                guard.add(m.cost_usd)
                 if on_run:
                     on_run(m)
     return out

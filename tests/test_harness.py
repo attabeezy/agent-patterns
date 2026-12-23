@@ -322,3 +322,34 @@ def test_tokens_prefer_model_usage():
     assert (m.input_tokens, m.output_tokens, m.tokens_source) == (1226, 127, "model_usage")
     priced = cost_usd("claude-haiku-5-5", 1226, 127, 1249, 1389)
     assert priced == pytest.approx(res.total_cost_usd, rel=1e-6)
+
+
+def test_spend_guard_stops_before_crossing_limit():
+    from agent_patterns.evalloop import SpendGuard, SpendStop
+
+    g = SpendGuard(0.01)
+    g.check()
+    for _ in range(3):
+        g.add(0.002)
+    g.check()  # 0.006 + 2 * 0.002 = 0.010, not above the limit
+    g.add(0.002)  # 0.008 + 0.004 = 0.012 > 0.010
+    with pytest.raises(SpendStop):
+        g.check()
+    assert g.stopped
+    SpendGuard(None).check()
+
+
+def test_frozen_marker(tmp_path):
+    import hashlib
+
+    from agent_patterns.evalloop import frozen
+
+    tasks = tmp_path / "tasks.jsonl"
+    tasks.write_text('{"id": "x"}\n')
+    assert not frozen(tasks)
+    sha = hashlib.sha256(tasks.read_bytes()).hexdigest()
+    (tmp_path / "FROZEN").write_text(json.dumps({"date": "2026-12-23", "tasks_sha256": sha}))
+    assert frozen(tasks)
+    tasks.write_text('{"id": "y"}\n')
+    with pytest.raises(RuntimeError):
+        frozen(tasks)
