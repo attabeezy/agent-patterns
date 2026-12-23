@@ -15,3 +15,16 @@ def test_demo_runs_offline(capsys):
 def test_eval_without_live_is_a_dry_run(capsys):
     assert main(["eval", "p1", "--runs", "1", "--tasks", "t01,t02"]) == 0
     assert "Dry run only" in capsys.readouterr().out
+
+
+def test_readme_tables_match_demo_output():
+    """README result tables must be exactly what the report renders from results/."""
+    from pathlib import Path
+
+    from agent_patterns import report
+
+    readme = (Path(__file__).parents[1] / "README.md").read_text()
+    for study in report.STUDIES:
+        table = report.render_study(study, report.latest_result(study)).split("\n\n")[0]
+        rows = [line for line in table.splitlines() if line.startswith("|")]
+        assert "\n".join(rows) in readme, study
