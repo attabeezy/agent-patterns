@@ -287,3 +287,38 @@ def test_probe_results_are_not_headline(tmp_path):
     assert report.latest_result("p1-tool-errors", tmp_path) is None
     probe = report.latest_result("p1-tool-errors", tmp_path, include_probes=True)
     assert "PROBE" in report.render_study("p1-tool-errors", probe)
+
+
+def test_tokens_prefer_model_usage():
+    """Shape taken from a live ResultMessage (numbers from t01-naive probe, 2026-12-23)."""
+    from agent_patterns.runner import RunRecord
+
+    res = ResultMessage(
+        "success",
+        3953,
+        3000,
+        False,
+        2,
+        "s",
+        total_cost_usd=0.000372215,
+        usage={
+            "input_tokens": 4,
+            "output_tokens": 101,
+            "cache_read_input_tokens": 1249,
+            "cache_creation_input_tokens": 1389,
+        },
+        model_usage={
+            "claude-haiku-5-5": {
+                "inputTokens": 1226,
+                "outputTokens": 127,
+                "cacheReadInputTokens": 1249,
+                "cacheCreationInputTokens": 1389,
+            }
+        },
+    )
+    m = metrics.run_metrics(
+        RunRecord("r", "t", "c", "claude-haiku-5-5", [res], res), arm="a", rep=0, passed=True
+    )
+    assert (m.input_tokens, m.output_tokens, m.tokens_source) == (1226, 127, "model_usage")
+    priced = cost_usd("claude-haiku-5-5", 1226, 127, 1249, 1389)
+    assert priced == pytest.approx(res.total_cost_usd, rel=1e-6)

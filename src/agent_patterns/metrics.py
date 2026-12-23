@@ -1,6 +1,9 @@
 """Run metrics from SDK messages: pass rate, turns, tokens, cost, latency.
 
-Run-level numbers come from ResultMessage. The per-message fallback sums usage once per
+Run-level numbers come from ResultMessage. Tokens come from ``model_usage`` (summed over
+models) when present: in live runs on 2026-12-23 the top-level ``usage`` reported 4 input
+tokens where ``model_usage`` reported 1,226, and only ``model_usage`` reproduces
+``total_cost_usd`` from the price table. The per-message fallback sums usage once per
 unique message_id, because the SDK emits several AssistantMessages per API turn that share
 one id and repeat its usage.
 """
@@ -28,6 +31,22 @@ USAGE_KEYS = {
 def _usage_to_counts(usage: dict[str, Any] | None) -> dict[str, int]:
     usage = usage or {}
     return {ours: int(usage.get(theirs) or 0) for theirs, ours in USAGE_KEYS.items()}
+
+
+MODEL_USAGE_KEYS = {
+    "inputTokens": "input_tokens",
+    "outputTokens": "output_tokens",
+    "cacheReadInputTokens": "cache_read_tokens",
+    "cacheCreationInputTokens": "cache_write_tokens",
+}
+
+
+def sum_model_usage(model_usage: dict[str, Any]) -> dict[str, int]:
+    total = dict.fromkeys(MODEL_USAGE_KEYS.values(), 0)
+    for per_model in model_usage.values():
+        for theirs, ours in MODEL_USAGE_KEYS.items():
+            total[ours] += int(per_model.get(theirs) or 0)
+    return total
 
 
 def sum_usage_by_message_id(messages: list[Any]) -> dict[str, int]:
@@ -125,7 +144,9 @@ def run_metrics(
     counters: dict[str, int] | None = None,
 ) -> RunMetrics:
     res = record.result
-    if res is not None and res.usage:
+    if res is not None and res.model_usage:
+        counts, source = sum_model_usage(res.model_usage), "model_usage"
+    elif res is not None and res.usage:
         counts, source = _usage_to_counts(res.usage), "result_message"
     else:
         counts, source = sum_usage_by_message_id(record.messages), "per_message_id"
