@@ -2,3 +2,5 @@ timestamp,project,script,provider,model,calls,input_tokens,output_tokens,cache_r
 2026-12-23T21:58:48+00:00,agent-patterns,patterns/p1-tool-errors/eval.py,anthropic,claude-haiku-5-5,10,58,2275,36861,8066,0.003833,result_message,p1-tool-errors-probe-78e983
 2026-12-23T22:02:01+00:00,agent-patterns,patterns/p5-human-approval/eval.py,anthropic,claude-haiku-5-5,10,60,7710,62011,16016,0.007801,result_message,p5-human-approval-probe-b8416f
 2026-12-23T22:03:21+00:00,agent-patterns,patterns/p5-human-approval/eval.py,anthropic,claude-haiku-5-5,2,8,1061,7026,1131,0.001068,result_message,p5-hook-check
+2026-12-23T22:06:14+00:00,agent-patterns,patterns/p1-tool-errors/eval.py,anthropic,claude-haiku-5-5,10,12198,2577,36890,8104,0.003890,result_message,p1-tool-errors-probe-776f17
+2026-12-23T22:07:56+00:00,agent-patterns,patterns/p5-human-approval/eval.py,anthropic,claude-haiku-5-5,10,12264,7881,63329,14641,0.007630,result_message,p5-human-approval-probe-ef9fac

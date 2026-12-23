@@ -3,10 +3,10 @@
     "naive",
     "pattern"
   ],
-  "cost_usd": 0.003833,
+  "cost_usd": 0.00389,
   "date": "2026-12-23",
   "frozen": false,
-  "git_commit": "323318f-dirty",
+  "git_commit": "1d35fbb",
   "held_out": false,
   "models": [
     "claude-haiku-5-5"
@@ -18,30 +18,30 @@
   "rows": [
     {
       "arm": "naive",
-      "cache_read_tokens": 15776,
-      "cache_write_tokens": 5369,
-      "cost_usd": 0.002059,
+      "cache_read_tokens": 15775,
+      "cache_write_tokens": 5347,
+      "cost_usd": 0.002061,
       "counters": {
         "repeated_failing_calls": 0,
         "tool_calls": 9,
         "tool_errors": 3
       },
       "errors": 0,
-      "input_tokens": 28,
+      "input_tokens": 6098,
       "latency_ms": [
-        3953,
-        4978,
-        6328,
-        6999,
-        3838
+        5863,
+        9392,
+        4627,
+        8938,
+        4296
       ],
       "max_turns": 4,
-      "median_latency_ms": 4978,
+      "median_latency_ms": 5863,
       "median_turns": 3,
       "models": [
         "claude-haiku-5-5"
       ],
-      "output_tokens": 1142,
+      "output_tokens": 1250,
       "passes": 3,
       "runs": 5,
       "turns": [
@@ -54,30 +54,30 @@
     },
     {
       "arm": "pattern",
-      "cache_read_tokens": 21085,
-      "cache_write_tokens": 2697,
-      "cost_usd": 0.001774,
+      "cache_read_tokens": 21115,
+      "cache_write_tokens": 2757,
+      "cost_usd": 0.001829,
       "counters": {
         "repeated_failing_calls": 0,
         "tool_calls": 10,
         "tool_errors": 3
       },
       "errors": 0,
-      "input_tokens": 30,
+      "input_tokens": 6100,
       "latency_ms": [
-        4227,
-        5089,
-        5412,
-        8708,
-        3440
+        5151,
+        5335,
+        8244,
+        7135,
+        4550
       ],
       "max_turns": 4,
-      "median_latency_ms": 5089,
+      "median_latency_ms": 5335,
       "median_turns": 3,
       "models": [
         "claude-haiku-5-5"
       ],
-      "output_tokens": 1133,
+      "output_tokens": 1327,
       "passes": 5,
       "runs": 5,
       "turns": [
@@ -90,14 +90,12 @@
     }
   ],
   "script": "patterns/p1-tool-errors/eval.py",
-  "stale": true,
-  "stale_note": "After this probe the malformed-input hint was changed from 'e.g. SKU-0042' to 'e.g. SKU-0001' because SKU-0042 is the answer to t05; the pattern arm's t05 pass is not valid.",
   "study": "p1-tool-errors",
   "summary": {
     "naive": {
-      "cost_usd": 0.002059,
+      "cost_usd": 0.002061,
       "max_turns": 4,
-      "median_latency_ms": 4978,
+      "median_latency_ms": 5863,
       "median_turns": 3,
       "pass": "3/5",
       "repeated_failing_calls": 0,
@@ -105,9 +103,9 @@
       "tool_errors": 3
     },
     "pattern": {
-      "cost_usd": 0.001774,
+      "cost_usd": 0.001829,
       "max_turns": 4,
-      "median_latency_ms": 5089,
+      "median_latency_ms": 5335,
       "median_turns": 3,
       "pass": "5/5",
       "repeated_failing_calls": 0,
