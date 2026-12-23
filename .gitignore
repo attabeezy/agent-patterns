@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+# raw traces may contain secrets or personal data; commit only redacted copies under results/
+runs/
+_subjects/
+ledger.draft.csv
+*.raw.jsonl
