@@ -17,7 +17,11 @@ from types import ModuleType
 from agent_patterns.runner import REPO_ROOT
 
 PATTERNS_DIR = REPO_ROOT / "patterns"
-PATTERNS = {"p1": "p1-tool-errors", "p5": "p5-human-approval"}
+PATTERNS = {
+    "p1": "p1-tool-errors",
+    "p5": "p5-human-approval",
+    "p2": "p2-structured-output",
+}
 
 
 def alias(folder: str) -> str:
