@@ -61,7 +61,7 @@ def append_row(path: Path, row: LedgerRow) -> None:
     path = Path(path)
     new = not path.exists() or path.stat().st_size == 0
     with path.open("a", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=HEADER)
+        w = csv.DictWriter(f, fieldnames=HEADER, lineterminator="\n")
         if new:
             w.writeheader()
         w.writerow(row.to_csv_dict())

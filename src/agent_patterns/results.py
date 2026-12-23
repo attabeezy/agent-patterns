@@ -41,6 +41,7 @@ def build_results(
     held_out: bool = False,
     probe: bool = False,
     date: str | None = None,
+    commit: str | None = None,
 ) -> dict[str, Any]:
     models = sorted({r.model for r in runs})
     rows = []
@@ -60,7 +61,7 @@ def build_results(
     return {
         "study": study,
         "script": script,
-        "git_commit": git_commit(),
+        "git_commit": commit or git_commit(),
         "date": date or datetime.now(UTC).date().isoformat(),
         "models": models,
         "provider": "anthropic",

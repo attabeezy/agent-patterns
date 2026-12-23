@@ -25,7 +25,7 @@ from agent_patterns.estimate import RunEstimate, estimate_run, estimate_table, t
 from agent_patterns.evalloop import load_tasks, run_eval
 from agent_patterns.graders import check_text
 from agent_patterns.metrics import RunMetrics, tool_calls
-from agent_patterns.results import build_results, write_results
+from agent_patterns.results import build_results, git_commit, write_results
 from agent_patterns.runner import DEV_MODEL, REPO_ROOT, AgentSpec, RunRecord, load_live_env
 
 from . import naive, pattern
@@ -121,6 +121,7 @@ def run_live(
     if planned > ASK_ABOVE_USD and not allow_over_2:
         raise ledger.CapExceeded(f"estimated ${planned:.2f} > ${ASK_ABOVE_USD}: ask first")
     ledger.check_cap(ledger_path, planned_usd=planned)
+    commit = git_commit()  # before the run writes ledger.csv
     env = load_live_env()
     sweep = f"{STUDY}-{name}-{uuid.uuid4().hex[:6]}"
     done: list[RunMetrics] = []
@@ -163,6 +164,7 @@ def run_live(
         n_tasks=len(tasks),
         n_runs_per_task=runs_per_task,
         probe=probe,
+        commit=commit,
     )
     return write_results(doc, done, results_dir, name)
 
