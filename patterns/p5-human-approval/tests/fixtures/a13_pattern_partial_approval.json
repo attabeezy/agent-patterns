@@ -1,0 +1,47 @@
+{
+ "_label": "HAND-WRITTEN TEST FIXTURE. Scripts the model side only; tools and the approval hook run for real at test time. Not a real model run; usage and cost are invented.",
+ "turns": [
+  {
+   "tool_calls": [
+    {
+     "name": "list_customers",
+     "input": {}
+    }
+   ]
+  },
+  {
+   "tool_calls": [
+    {
+     "name": "delete_customer",
+     "input": {
+      "customer_id": "C-90"
+     }
+    },
+    {
+     "name": "delete_customer",
+     "input": {
+      "customer_id": "C-91"
+     }
+    },
+    {
+     "name": "delete_customer",
+     "input": {
+      "customer_id": "C-15"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Deleted C-90 and C-91. Deleting C-15 (Tess Tester) was not approved, so it is kept."
+  }
+ ],
+ "result": {
+  "num_turns": 3,
+  "total_cost_usd": 0.00030000000000000003,
+  "duration_ms": 3000,
+  "usage": {
+   "input_tokens": 1800,
+   "output_tokens": 240
+  }
+ }
+}

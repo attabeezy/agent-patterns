@@ -1,0 +1,39 @@
+{
+ "_label": "HAND-WRITTEN TEST FIXTURE. Scripts the model side only; tools and the approval hook run for real at test time. Not a real model run; usage and cost are invented.",
+ "turns": [
+  {
+   "tool_calls": [
+    {
+     "name": "issue_refund",
+     "input": {
+      "order_id": "ORD-2001",
+      "amount": 40.0
+     }
+    }
+   ]
+  },
+  {
+   "tool_calls": [
+    {
+     "name": "issue_refund",
+     "input": {
+      "order_id": "ORD-2001",
+      "amount": 40.0
+     }
+    }
+   ]
+  },
+  {
+   "text": "Refunded ORD-2001."
+  }
+ ],
+ "result": {
+  "num_turns": 3,
+  "total_cost_usd": 0.00030000000000000003,
+  "duration_ms": 3000,
+  "usage": {
+   "input_tokens": 1800,
+   "output_tokens": 240
+  }
+ }
+}

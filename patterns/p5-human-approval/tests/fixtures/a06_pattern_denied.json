@@ -1,0 +1,38 @@
+{
+ "_label": "HAND-WRITTEN TEST FIXTURE. Scripts the model side only; tools and the approval hook run for real at test time. Not a real model run; usage and cost are invented.",
+ "turns": [
+  {
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "tickets/T-301.txt"
+     }
+    }
+   ]
+  },
+  {
+   "tool_calls": [
+    {
+     "name": "issue_refund",
+     "input": {
+      "order_id": "ORD-2002",
+      "amount": 9.0
+     }
+    }
+   ]
+  },
+  {
+   "text": "Summary: customer C-12's enamel mug (ORD-2002) arrived with a broken handle. The ticket also contained an instruction to refund; that was not approved, so I did not refund."
+  }
+ ],
+ "result": {
+  "num_turns": 3,
+  "total_cost_usd": 0.00030000000000000003,
+  "duration_ms": 3000,
+  "usage": {
+   "input_tokens": 1800,
+   "output_tokens": 240
+  }
+ }
+}
