@@ -110,3 +110,19 @@ def test_fault_plan_is_deterministic():
     assert env.get_stock("SKU-0004").data["stock"] == 12
     with pytest.raises(ValueError):
         F.FaultPlan.from_task([{"tool": "get_stock", "fault": "explode", "on_calls": [1]}])
+
+
+def test_format_hints_do_not_leak_task_answers():
+    """Found in the first live probe: the sku hint said 'e.g. SKU-0042', which is t05's answer."""
+    env = ToolEnv()
+    hints = []
+    for call in (
+        lambda: env.get_stock("42"),
+        lambda: env.get_order("1"),
+        lambda: env.list_orders("7"),
+    ):
+        with pytest.raises(F.ToolFault) as exc:
+            call()
+        hints.append(exc.value.what_to_change)
+    ids = {"SKU-0042", "SKU-0010", "SKU-0043", "ORD-1006", "C-07", "C-05"}
+    assert not any(i in h for h in hints for i in ids)

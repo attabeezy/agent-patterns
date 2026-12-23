@@ -57,7 +57,7 @@ class ToolEnv:
         self.plan.raise_if_scheduled("get_stock")
         if not re.fullmatch(SKU_RE, sku):
             raise F.malformed(
-                "sku", sku, "SKU-NNNN with 4 digits and capital letters, e.g. SKU-0042"
+                "sku", sku, "SKU-NNNN with 4 digits and capital letters, e.g. SKU-0001"
             )
         row = self.db.execute(
             "SELECT sku, name, stock FROM products WHERE sku = ?", (sku,)
@@ -78,7 +78,7 @@ class ToolEnv:
     def list_orders(self, customer_id: str, cursor: str | None = None) -> Outcome:
         self.plan.raise_if_scheduled("list_orders")
         if not re.fullmatch(CUSTOMER_RE, customer_id):
-            raise F.malformed("customer_id", customer_id, "C-NN with 2 digits, e.g. C-07")
+            raise F.malformed("customer_id", customer_id, "C-NN with 2 digits, e.g. C-01")
         page = 1
         if cursor:
             m = re.fullmatch(r"p(\d+)", cursor)

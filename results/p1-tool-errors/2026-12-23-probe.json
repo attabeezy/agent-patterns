@@ -1,0 +1,118 @@
+{
+  "arms": [
+    "naive",
+    "pattern"
+  ],
+  "cost_usd": 0.003833,
+  "date": "2026-12-23",
+  "frozen": false,
+  "git_commit": "323318f-dirty",
+  "held_out": false,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "n_runs_per_task": 1,
+  "n_tasks": 5,
+  "probe": true,
+  "provider": "anthropic",
+  "rows": [
+    {
+      "arm": "naive",
+      "cache_read_tokens": 15776,
+      "cache_write_tokens": 5369,
+      "cost_usd": 0.002059,
+      "counters": {
+        "repeated_failing_calls": 0,
+        "tool_calls": 9,
+        "tool_errors": 3
+      },
+      "errors": 0,
+      "input_tokens": 28,
+      "latency_ms": [
+        3953,
+        4978,
+        6328,
+        6999,
+        3838
+      ],
+      "max_turns": 4,
+      "median_latency_ms": 4978,
+      "median_turns": 3,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "output_tokens": 1142,
+      "passes": 3,
+      "runs": 5,
+      "turns": [
+        2,
+        3,
+        3,
+        4,
+        2
+      ]
+    },
+    {
+      "arm": "pattern",
+      "cache_read_tokens": 21085,
+      "cache_write_tokens": 2697,
+      "cost_usd": 0.001774,
+      "counters": {
+        "repeated_failing_calls": 0,
+        "tool_calls": 10,
+        "tool_errors": 3
+      },
+      "errors": 0,
+      "input_tokens": 30,
+      "latency_ms": [
+        4227,
+        5089,
+        5412,
+        8708,
+        3440
+      ],
+      "max_turns": 4,
+      "median_latency_ms": 5089,
+      "median_turns": 3,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "output_tokens": 1133,
+      "passes": 5,
+      "runs": 5,
+      "turns": [
+        3,
+        3,
+        3,
+        4,
+        2
+      ]
+    }
+  ],
+  "script": "patterns/p1-tool-errors/eval.py",
+  "stale": true,
+  "stale_note": "After this probe the malformed-input hint was changed from 'e.g. SKU-0042' to 'e.g. SKU-0001' because SKU-0042 is the answer to t05; the pattern arm's t05 pass is not valid.",
+  "study": "p1-tool-errors",
+  "summary": {
+    "naive": {
+      "cost_usd": 0.002059,
+      "max_turns": 4,
+      "median_latency_ms": 4978,
+      "median_turns": 3,
+      "pass": "3/5",
+      "repeated_failing_calls": 0,
+      "tool_calls": 9,
+      "tool_errors": 3
+    },
+    "pattern": {
+      "cost_usd": 0.001774,
+      "max_turns": 4,
+      "median_latency_ms": 5089,
+      "median_turns": 3,
+      "pass": "5/5",
+      "repeated_failing_calls": 0,
+      "tool_calls": 10,
+      "tool_errors": 3
+    }
+  }
+}
