@@ -25,7 +25,7 @@ def main(argv: list[str] | None = None) -> int:
     hc = sub.add_parser("hookcheck", help="Live check of the P5 hook through the real CLI.")
     hc.add_argument("--live", action="store_true", help="Required: makes 2 real runs.")
     ev = sub.add_parser("eval", help="Plan (default) or run (--live) a pattern's eval.")
-    ev.add_argument("pattern", choices=["p1", "p5"])
+    ev.add_argument("pattern", choices=["p1", "p5", "p2"])
     ev.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     ev.add_argument("--model", default=DEV_MODEL)
     ev.add_argument("--runs", type=int, default=3, help="Runs per task per arm.")

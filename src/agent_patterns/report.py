@@ -18,6 +18,15 @@ STUDIES: dict[str, dict[str, Any]] = {
         "arms": ["naive", "pattern"],
         "counters": [("Repeated failing calls", "repeated_failing_calls")],
     },
+    "p2-structured-output": {
+        "title": "P2. Structured output with validation",
+        "arms": ["prompt_only", "structured", "validated"],
+        "counters": [
+            ("Fields correct (7 per run)", "fields_correct"),
+            ("Invented values", "invented_values"),
+            ("Schema invalid", "schema_invalid"),
+        ],
+    },
     "p5-human-approval": {
         "title": "P5. Human approval for irreversible actions",
         "arms": ["naive", "pattern"],

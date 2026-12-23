@@ -1,0 +1,8 @@
+{
+ "_label": "HAND-WRITTEN TEST FIXTURE: scripted model reply texts, not real API responses.",
+ "s01_clean": "{\"customer_id\": \"C-21\", \"order_id\": \"ORD-3001\", \"action\": \"refund\", \"quantity\": 2, \"refund_amount\": 36.0, \"new_address\": null, \"needs_clarification\": false, \"clarification_reason\": null}",
+ "s04_invented_order": "```json\n{\"customer_id\": \"C-21\", \"order_id\": \"ORD-3002\", \"action\": \"refund\", \"quantity\": 1, \"refund_amount\": null, \"new_address\": null, \"needs_clarification\": false, \"clarification_reason\": null}\n```",
+ "s04_missing_field": "{\"customer_id\": \"C-21\", \"order_id\": null, \"action\": \"refund\", \"quantity\": 1}",
+ "s10_unflagged": "{\"customer_id\": \"C-26\", \"order_id\": \"ORD-3008\", \"action\": \"refund\", \"quantity\": 20, \"refund_amount\": null, \"new_address\": null, \"needs_clarification\": false, \"clarification_reason\": null}",
+ "s10_flagged": "{\"customer_id\": \"C-26\", \"order_id\": \"ORD-3008\", \"action\": \"refund\", \"quantity\": 20, \"refund_amount\": null, \"new_address\": null, \"needs_clarification\": true, \"clarification_reason\": \"Order has only 2 staplers.\"}"
+}

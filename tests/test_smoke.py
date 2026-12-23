@@ -25,6 +25,8 @@ def test_readme_tables_match_demo_output():
 
     readme = (Path(__file__).parents[1] / "README.md").read_text()
     for study in report.STUDIES:
-        table = report.render_study(study, report.latest_result(study)).split("\n\n")[0]
+        table = report.render_study(study, report.latest_result(study))
         rows = [line for line in table.splitlines() if line.startswith("|")]
+        # an earlier version split off the title and compared an empty string: always passed
+        assert len(rows) >= 4, study
         assert "\n".join(rows) in readme, study
