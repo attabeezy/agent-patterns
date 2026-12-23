@@ -1,0 +1,252 @@
+"""Harness tests. All offline: fake message streams and hand-written fixtures only."""
+
+import asyncio
+import json
+from pathlib import Path
+
+import pytest
+from claude_agent_sdk import (
+    AssistantMessage,
+    HookMatcher,
+    ResultMessage,
+    TextBlock,
+    ToolResultBlock,
+    ToolUseBlock,
+    UserMessage,
+    tool,
+)
+
+from agent_patterns import graders, ledger, metrics, report, results
+from agent_patterns.prices import chars_to_tokens, cost_usd
+from agent_patterns.replay import load_fixture, scripted_stream
+from agent_patterns.runner import AgentSpec, build_options, run_task
+from agent_patterns.trace import TraceWriter, redact
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@tool("echo", "Echo text back", {"text": str})
+async def echo(args):
+    return {"content": [{"type": "text", "text": args["text"]}]}
+
+
+def spec(**kw):
+    return AgentSpec(
+        config_id="test", system_prompt="You echo.", server_name="t", tools=[echo], **kw
+    )
+
+
+def test_build_options_restricts_agent():
+    opts = build_options(spec(), env={"ANTHROPIC_API_KEY": "x"})
+    assert opts.model == "claude-haiku-5-5"
+    assert opts.max_turns == 12 and opts.max_budget_usd == 0.05
+    assert opts.system_prompt == "You echo."
+    assert opts.tools == [] and opts.allowed_tools == ["mcp__t__echo"]
+    assert opts.setting_sources == [] and opts.strict_mcp_config
+    assert opts.permission_mode == "dontAsk"
+
+
+def test_build_options_requires_limits():
+    with pytest.raises(ValueError):
+        build_options(spec(max_turns=None))
+
+
+def test_run_task_with_fixture_executes_tools():
+    fixture = load_fixture(FIXTURES / "harness_two_turns.json")
+    rec = asyncio.run(
+        run_task("say hi", spec(), task_id="t1", run_id="r1", stream=scripted_stream(fixture))
+    )
+    assert rec.error is None and rec.result.num_turns == 2
+    calls = metrics.tool_calls(rec.messages, strip_prefix="mcp__t__")
+    assert [(c.name, c.result_text, c.is_error) for c in calls] == [("echo", "hi", False)]
+    assert rec.final_text() == "The tool said hi."
+    # three assistant messages share msg ids across two turns; sum once per id
+    assert metrics.sum_usage_by_message_id(rec.messages) == {
+        "input_tokens": 120,
+        "output_tokens": 15,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0,
+    }
+    m = metrics.run_metrics(rec, arm="a", rep=0, passed=True)
+    assert m.input_tokens == 120 and m.tokens_source == "result_message"
+
+
+def test_unlabelled_fixture_rejected(tmp_path):
+    p = tmp_path / "x.json"
+    p.write_text(json.dumps({"turns": []}))
+    with pytest.raises(ValueError):
+        load_fixture(p)
+
+
+def test_replay_runs_pre_tool_use_hook_deny():
+    async def deny(inp, tool_use_id, ctx):
+        return {
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": "no",
+            }
+        }
+
+    s = spec(hooks={"PreToolUse": [HookMatcher(matcher="mcp__t__echo", hooks=[deny])]})
+    fixture = load_fixture(FIXTURES / "harness_two_turns.json")
+    rec = asyncio.run(run_task("x", s, task_id="t", run_id="r", stream=scripted_stream(fixture)))
+    calls = metrics.tool_calls(rec.messages, strip_prefix="mcp__t__")
+    assert calls[0].is_error and calls[0].result_text == "no"
+
+
+def test_run_task_records_stream_error():
+    async def boom(prompt, options, spec):
+        yield AssistantMessage(content=[TextBlock("hi")], model="m", message_id="a")
+        raise RuntimeError("connection lost")
+
+    rec = asyncio.run(run_task("x", spec(), task_id="t", run_id="r", stream=boom))
+    assert rec.error == "RuntimeError: connection lost" and rec.result is None
+    m = metrics.run_metrics(rec, arm="a", rep=0, passed=False)
+    assert m.is_error and m.tokens_source == "per_message_id"
+
+
+def test_repeated_failing_calls():
+    msgs = []
+    for i, err in enumerate([True, True, False, True]):
+        args = {"sku": "a"} if i < 3 else {"sku": "b"}
+        msgs.append(AssistantMessage(content=[ToolUseBlock(f"u{i}", "get", args)], model="m"))
+        msgs.append(UserMessage(content=[ToolResultBlock(f"u{i}", "x", is_error=err)]))
+    assert metrics.repeated_failing_calls(metrics.tool_calls(msgs)) == 1
+
+
+def test_aggregate_and_format_rate():
+    def rm(passed, turns, cost, rfc):
+        return metrics.RunMetrics(
+            "t",
+            "a",
+            0,
+            "m",
+            passed,
+            "success",
+            False,
+            turns,
+            10,
+            2,
+            0,
+            0,
+            cost,
+            100,
+            120,
+            "result_message",
+            counters={"rfc": rfc},
+        )
+
+    agg = metrics.aggregate([rm(True, 3, 0.01, 0), rm(False, 5, 0.02, 2), rm(True, 4, 0.0, 1)])
+    assert agg["passes"] == 2 and agg["median_turns"] == 4 and agg["counters"]["rfc"] == 3
+    assert agg["cost_usd"] == 0.03
+    assert metrics.format_rate(41, 45) == "41 of 45 (91%)"
+    assert metrics.format_rate(0, 0) == "not run"
+
+
+def test_graders():
+    assert graders.contains("Stock is 1,250 units", "1250")
+    assert not graders.contains("Stock is 125 units", "12")
+    assert graders.contains("Out of STOCK", "out of stock")
+    ok, detail = graders.check_text("37 units", {"all_of": ["37"], "none_of": ["error"]})
+    assert ok and detail == "ok"
+    ok, detail = graders.check_text("x", {"any_of": ["a", "b"]})
+    assert not ok
+
+
+def test_redaction():
+    text = "key sk-ant-abc123_X and me@example.com in /home/someone/proj ghp_" + "a" * 24
+    out = redact(text, home="/home/someone")
+    assert "sk-ant" not in out and "example.com" not in out and "/home/someone" not in out
+    assert "[REDACTED:anthropic_key]" in out and "[REDACTED:github_token]" in out
+
+
+def test_trace_writer(tmp_path):
+    tw = TraceWriter("r1")
+    tw.add({"type": "run_start", "prompt": "mail me@example.com"})
+    tw.add_message(ResultMessage("success", 1, 1, False, 1, "s"))
+    lines = [json.loads(x) for x in tw.write(tmp_path / "r.jsonl").read_text().splitlines()]
+    assert [x["seq"] for x in lines] == [0, 1] and lines[1]["type"] == "result"
+    assert "example.com" not in lines[0]["prompt"]
+
+
+def test_ledger_and_cap(tmp_path):
+    path = tmp_path / "ledger.csv"
+    assert ledger.check_cap(path) == 0.0
+    ledger.append_row(
+        path, ledger.LedgerRow("s.py", "claude-haiku-5-5", 5, 1000, 200, 0, 0, 1.5, note="a,b")
+    )
+    ledger.append_row(path, ledger.LedgerRow("s.py", "claude-haiku-5-5", 5, 1000, 200, 0, 0, 2.0))
+    lines = path.read_text().splitlines()
+    assert lines[0] == ",".join(ledger.HEADER) and len(lines) == 3 and "a;b" in lines[1]
+    assert ledger.total_spend(path) == pytest.approx(3.5)
+    with pytest.raises(ledger.CapExceeded):
+        ledger.check_cap(path, planned_usd=0.6)
+    ledger.append_row(path, ledger.LedgerRow("s.py", "m", 1, 0, 0, 0, 0, 0.5))
+    with pytest.raises(ledger.CapExceeded):
+        ledger.check_cap(path)
+    with pytest.raises(ValueError):
+        ledger.LedgerRow("s", "m", 1, 0, 0, 0, 0, 0.0, cost_source="guess").to_csv_dict()
+
+
+def test_project_ledger_is_header_only_or_valid():
+    path = Path(__file__).parents[1] / "ledger.csv"
+    assert path.read_text().splitlines()[0] == ",".join(ledger.HEADER)
+
+
+def test_prices():
+    assert cost_usd("claude-haiku-5-5", 1_000_000, 1_000_000) == pytest.approx(0.60)
+    assert cost_usd(
+        "claude-sonnet-5-5", 1_000_000, 0, cache_read_tokens=1_000_000
+    ) == pytest.approx(2.2)
+    assert chars_to_tokens("abcde") == 2
+
+
+def test_report_not_run_when_empty(tmp_path):
+    out = report.render_all(tmp_path)
+    assert "P1." in out and "P5." in out
+    body = [
+        line
+        for line in out.splitlines()
+        if line.startswith("| naive") or line.startswith("| pattern")
+    ]
+    assert body and all(line.count("not run") >= 6 for line in body)
+
+
+def test_results_roundtrip(tmp_path):
+    runs = [
+        metrics.RunMetrics(
+            "t1",
+            arm,
+            0,
+            "claude-haiku-5-5",
+            arm == "pattern",
+            "success",
+            False,
+            3,
+            10,
+            2,
+            0,
+            0,
+            0.001,
+            100,
+            110,
+            "result_message",
+            counters={"repeated_failing_calls": int(arm == "naive")},
+        )
+        for arm in ("naive", "pattern")
+    ]
+    doc = results.build_results(
+        study="p1-tool-errors",
+        script="x.py",
+        runs=runs,
+        arms=["naive", "pattern"],
+        n_tasks=1,
+        n_runs_per_task=1,
+        date="2026-12-23",
+    )
+    path = results.write_results(doc, runs, tmp_path, "unit")
+    assert path.name == "2026-12-23-unit.json"
+    assert (tmp_path / "p1-tool-errors" / "raw" / "2026-12-23-unit.jsonl").exists()
+    table = report.render_study("p1-tool-errors", report.latest_result("p1-tool-errors", tmp_path))
+    assert "0 of 1 (0%)" in table and "1 of 1 (100%)" in table and "claude-haiku-5-5" in table

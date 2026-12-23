@@ -28,4 +28,5 @@ target-version = "py311"
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "patterns"]
+addopts = "--import-mode=importlib"
