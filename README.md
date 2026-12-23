@@ -1,4 +1,4 @@
-# agent-patterns-with-evals
+# agent-patterns
 
 Claude agent patterns, each with the failure it prevents, deterministic fault injection, and
 a measured comparison with and without the pattern.
@@ -24,7 +24,7 @@ Estimated cost of the first runs: docs/COST_ESTIMATE.md.
 
 ## Quick start
 
-    git clone <url> && cd agent-patterns-with-evals
+    git clone <url> && cd agent-patterns
     uv sync
     uv run patterns demo          # offline, no API key
     uv run pytest -q              # offline tests

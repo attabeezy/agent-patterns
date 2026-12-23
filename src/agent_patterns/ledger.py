@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-PROJECT = "agent-patterns-with-evals"
+PROJECT = "agent-patterns"
 CAP_USD = 4.00
 HEADER = [
     "timestamp",

@@ -1,5 +1,5 @@
 [project]
-name = "agent-patterns-with-evals"
+name = "agent-patterns"
 version = "0.1.0"
 description = "Agent patterns that show their evidence."
 readme = "README.md"
