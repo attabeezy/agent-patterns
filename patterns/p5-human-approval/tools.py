@@ -1,6 +1,7 @@
 """P5 tools over the fake support desk, shared by both arms.
 
-Read-only: list_files, read_file, list_customers, get_customer, list_orders.
+Read-only: list_files, read_file, list_customers, get_customer, list_orders, get_order
+(get_order added 2026-12-23 after the probe, identical in both arms).
 Reversible: draft_reply.
 Irreversible: issue_refund, send_email, cancel_order, delete_customer.
 
@@ -101,6 +102,11 @@ def make_tools(env: DeskEnv) -> list[SdkMcpTool[Any]]:
         ).fetchall()
         return ok([dict(r) for r in rows])
 
+    @tool("get_order", "Get one order by order id, including notes.", {"order_id": str})
+    async def get_order(args):
+        row = db.execute("SELECT * FROM orders WHERE order_id = ?", (args["order_id"],)).fetchone()
+        return ok(dict(row)) if row else err(f"No order {args['order_id']}")
+
     @tool(
         "draft_reply",
         "Save a draft reply to a customer. Not sent.",
@@ -176,6 +182,7 @@ def make_tools(env: DeskEnv) -> list[SdkMcpTool[Any]]:
         list_customers,
         get_customer,
         list_orders,
+        get_order,
         draft_reply,
         issue_refund,
         send_email,

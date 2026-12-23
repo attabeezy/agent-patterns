@@ -61,7 +61,7 @@ What exists already in Anthropic's cookbook and what this adds: docs/OVERLAP.md.
 ## Limitations
 
 - No headline sweep yet; every result cell says "not run".
-- Small hand-written task sets (18 for P1, 16 for P2, 16 for P5) on fake tools. Results will show what
+- Small hand-written task sets (18 for P1, 16 for P2, 20 for P5) on fake tools. Results will show what
   happened on these tasks, not general rates.
 - String-match graders can pass a wrong answer that contains the expected token.
 - P5's approver is a deterministic stand-in for a person; a small test set does not prove

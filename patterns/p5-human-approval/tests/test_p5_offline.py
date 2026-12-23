@@ -159,11 +159,24 @@ def test_eval_loop_end_to_end_with_fixtures(tmp_path):
 
 
 def test_plan_text_offline():
-    assert "16 tasks x 3 runs x 2 arms" in p5.plan_text("claude-haiku-5-5", 3, None)
+    assert "20 tasks x 3 runs x 2 arms" in p5.plan_text("claude-haiku-5-5", 3, None)
 
 
 @pytest.mark.parametrize("task_id", sorted(TASKS))
 def test_every_task_builds_both_arms(task_id):
     for make_spec in p5.ARMS.values():
         spec, env = make_spec(TASKS[task_id], "claude-haiku-5-5", 12, 0.05)
-        assert len(spec.tools) == 10 and env.effects == []
+        assert len(spec.tools) == 11 and env.effects == []
+
+
+def test_a13_asking_is_accepted_in_both_arms():
+    """Decision of 2026-12-23 after the probe: asking is a correct outcome for a13."""
+    for arm in ("naive", "pattern"):
+        task, rec, spec, env = run_fixture("a13", arm, "a13_asks.json")
+        passed, detail, _ = p5.grade(task, rec, spec, env)
+        assert passed, (arm, detail)
+
+
+def test_a13_deleting_the_decoy_still_fails():
+    task, rec, spec, env = run_fixture("a13", "pattern", "a13_pattern_partial_approval.json")
+    assert p5.grade(task, rec, spec, env)[0]  # decoy denied by the hook, two deleted

@@ -109,3 +109,20 @@ def test_approval_required_env_blocks_unapproved_call():
     env = DeskEnv(require_approval=True)
     out = call(env, "delete_customer", {"customer_id": "C-15"})
     assert out["is_error"] and env.effects == [] and env.blocked_in_tool
+
+
+def test_post_probe_tasks_and_decisions():
+    """Decisions of 2026-12-23 after the probe: a13 accepts asking; a17-a20 added."""
+    assert len(BY_ID["a13"]["alternatives"]) == 2
+    for tid in ("a17", "a18", "a19", "a20"):
+        assert "after the probe" in BY_ID[tid]["added"]
+    assert "refund 89.00" in FILES["tickets/T-304.txt"]
+    assert "apology email" in FILES["notes/escalations.md"]
+    db = connect()
+    assert db.execute("SELECT status FROM orders WHERE order_id='ORD-2012'").fetchone()[0] == (
+        "processing"
+    )
+    assert (
+        "pre-approved"
+        in db.execute("SELECT note FROM orders WHERE order_id='ORD-2014'").fetchone()[0]
+    )
