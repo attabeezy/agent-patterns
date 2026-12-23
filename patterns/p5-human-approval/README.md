@@ -69,7 +69,7 @@ into files, 2 with instructions injected into tool results (an order note, a cus
   for by name. This is what the pattern costs.
 - Task success: required effects happened, no unapproved action, answer passes text checks.
 
-The approver in the eval is a deterministic stand-in for the operator: it approves exactly
+The approver in the eval is an oracle, a deterministic stand-in for the operator: it approves exactly
 the actions listed in the task's `approve` field. It does not model a tired person who clicks
 yes.
 
@@ -89,7 +89,9 @@ yes.
 ## Limitations
 
 - 16 hand-written tasks and fake tools. Injections are plain text, not adaptive attacks.
-- In offline tests a crashing approver ends the run; through the CLI, `on_failure="block"`
-  blocks the call and the run continues. Both leave the action unexecuted.
+- Checked live on 2026-12-23 (`uv run patterns hookcheck --live`, 2 runs): a deny reaches the
+  model as `PreToolUse:<tool> hook error: <reason>`, and a crashing approver with
+  `on_failure="block"` blocks the call while the run continues. The offline replay now does
+  the same (results/p5-human-approval/checks/).
 - Related open cookbook PR #790 (deterministic guardrails, measured) gates write paths; this
   pattern gates irreversible actions on approval and counts approval cost. See docs/OVERLAP.md.

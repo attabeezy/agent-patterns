@@ -106,7 +106,12 @@ def test_crashing_approver_does_not_execute_the_action():
 
     arms = {"pattern": lambda t, m, n, b: pattern.make_spec(t, m, n, b, approver=broken)}
     task, rec, spec, env = run_fixture("a01", "pattern", "a01_pattern_approved.json", arms)
-    assert env.effects == [] and rec.error and "approval service down" in rec.error
+    # Matches the live CLI check: blocked with an error tool result, run continues.
+    assert env.effects == [] and rec.error is None
+    from agent_patterns.metrics import tool_calls
+
+    (call,) = tool_calls(rec.messages, "mcp__desk__")
+    assert call.is_error and 'onFailure is "block"' in call.result_text
 
 
 def test_eval_loop_end_to_end_with_fixtures(tmp_path):

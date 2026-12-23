@@ -92,7 +92,7 @@ def test_replay_runs_pre_tool_use_hook_deny():
     fixture = load_fixture(FIXTURES / "harness_two_turns.json")
     rec = asyncio.run(run_task("x", s, task_id="t", run_id="r", stream=scripted_stream(fixture)))
     calls = metrics.tool_calls(rec.messages, strip_prefix="mcp__t__")
-    assert calls[0].is_error and calls[0].result_text == "no"
+    assert calls[0].is_error and calls[0].result_text == "PreToolUse:mcp__t__echo hook error: no"
 
 
 def test_run_task_records_stream_error():

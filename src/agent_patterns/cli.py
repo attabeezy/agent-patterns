@@ -22,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     demo = sub.add_parser("demo", help="Render result tables from saved results (no API key).")
     demo.add_argument("--results-dir", type=Path, default=None)
     sub.add_parser("estimate", help="Offline cost estimate for the first 5 live runs per arm.")
+    hc = sub.add_parser("hookcheck", help="Live check of the P5 hook through the real CLI.")
+    hc.add_argument("--live", action="store_true", help="Required: makes 2 real runs.")
     ev = sub.add_parser("eval", help="Plan (default) or run (--live) a pattern's eval.")
     ev.add_argument("pattern", choices=["p1", "p5"])
     ev.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
@@ -45,6 +47,14 @@ def main(argv: list[str] | None = None) -> int:
             if not (PATTERNS_DIR / folder / "eval.py").exists():
                 continue
             print(load(key, "eval").plan_text(DEV_MODEL, 3, None) + "\n")
+        return 0
+    if args.command == "hookcheck":
+        if not args.live:
+            print("hookcheck makes 2 live runs (about $0.002 on Haiku); pass --live to run it.")
+            return 0
+        from agent_patterns.patterns_registry import load
+
+        print(f"wrote {load('p5', 'eval').run_hook_check()}")
         return 0
     if args.command == "eval":
         from agent_patterns.patterns_registry import load

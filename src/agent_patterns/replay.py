@@ -7,9 +7,12 @@ handler. So the pattern code (tools, faults, hooks) is exercised offline while o
 model's decisions are fixed. Fixture numbers (usage, cost, duration) are invented by hand
 and must never be reported as results.
 
-Approximation of the CLI: hook matchers are matched with ``re.fullmatch`` on the full tool
-name, a ``deny`` decision returns the reason as an error tool result, and the handler is
-skipped. Real runs go through the CLI and may differ in message ordering details.
+Approximation of the CLI, checked against live runs on 2026-12-23 (CLI bundled with
+claude-agent-sdk 0.2.204, see results/p5-human-approval/checks/): hook matchers are matched
+with ``re.fullmatch`` on the full tool name; a ``deny`` decision becomes an error tool result
+"PreToolUse:<tool> hook error: <reason>" and the handler is skipped; a hook that raises under
+``on_failure="block"`` blocks the call with an error tool result and the run continues (with
+``on_failure`` unset the exception propagates, which the CLI would treat as no decision).
 """
 
 from __future__ import annotations
@@ -59,10 +62,16 @@ async def _run_pre_tool_hooks(
                 "tool_input": args,
                 "tool_use_id": tool_use_id,
             }
-            out = await hook(hook_input, tool_use_id, {"signal": None})
+            prefix = f"PreToolUse:{full_name} hook error: "
+            try:
+                out = await hook(hook_input, tool_use_id, {"signal": None})
+            except Exception:
+                if matcher.on_failure == "block":
+                    return prefix + '[callback]: failed; blocking because onFailure is "block"'
+                raise
             specific = (out or {}).get("hookSpecificOutput") or {}
             if specific.get("permissionDecision") == "deny":
-                return specific.get("permissionDecisionReason", "denied by hook")
+                return prefix + specific.get("permissionDecisionReason", "denied by hook")
     return None
 
 
