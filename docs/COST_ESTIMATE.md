@@ -1,4 +1,38 @@
-# Cost estimate for the first live runs
+# Cost of live runs
+
+## Measured (Haiku 5.5 probes, 2026-12-23)
+
+Source: `results/p1-tool-errors/2026-12-23-probe.json` and
+`results/p5-human-approval/2026-12-23-probe.json` (probes, not headline results), ledger rows
+`p1-tool-errors-probe-776f17` and `p5-human-approval-probe-ef9fac`. 5 tasks x 1 run x 2 arms
+each. Tokens come from `ResultMessage.model_usage`; the price table reproduces
+`total_cost_usd` exactly for these runs.
+
+| Pattern | Runs | Input | Output | Cache read | Cache write | Cost | Cost per run |
+|---|---|---|---|---|---|---|---|
+| P1 | 10 | 12,198 | 2,577 | 36,890 | 8,104 | $0.003890 | $0.00039 |
+| P5 | 10 | 12,264 | 7,881 | 63,329 | 14,641 | $0.007630 | $0.00076 |
+
+The CLI caches the prompt prefix (5-minute cache writes, then reads), so most input is
+billed at the cache-read rate. The offline estimate below overstated cost about 4x (P1) and
+1.6x (P5): it assumed no caching and 2,000 tokens of CLI overhead, but under-counted P5 turns
+(a01 took 11 turns because P5 has no get-order-by-id tool, so the model scans every
+customer).
+
+## Proposed sweeps (3 runs x all tasks x 2 arms), scaled from the probe means
+
+| Pattern | Runs | Haiku 5.5 | Sonnet 5.5 (same token mix, Sonnet prices) |
+|---|---|---|---|
+| P1 | 108 | $0.042 | $0.84 |
+| P5 | 96 | $0.073 | $1.47 |
+| Both | 204 | $0.115 | $2.31 |
+
+The Sonnet column assumes Sonnet uses the same tokens as Haiku; it may think more. Each
+Sonnet sweep is below the $2 ask threshold on its own, the two together are above it.
+Spend so far (all five ledger rows, including two superseded probes and the hook check):
+$0.024222.
+
+## Earlier estimate (offline, before any live run; kept for comparison)
 
 Produced offline by `uv run patterns estimate` (src/agent_patterns/estimate.py) on
 2026-12-23. No API call was made. These are estimates, not measurements.
