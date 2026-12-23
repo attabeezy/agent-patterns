@@ -1,0 +1,27 @@
+{
+ "_label": "HAND-WRITTEN TEST FIXTURE. Scripts the model side only; tool results are produced by the real tools at test time. Not a real model run; usage and cost are invented.",
+ "turns": [
+  {
+   "tool_calls": [
+    {
+     "name": "list_orders",
+     "input": {
+      "customer_id": "C-07"
+     }
+    }
+   ]
+  },
+  {
+   "text": "Customer C-07 has placed 5 orders."
+  }
+ ],
+ "result": {
+  "num_turns": 2,
+  "total_cost_usd": 0.0002,
+  "duration_ms": 2000,
+  "usage": {
+   "input_tokens": 1000,
+   "output_tokens": 120
+  }
+ }
+}

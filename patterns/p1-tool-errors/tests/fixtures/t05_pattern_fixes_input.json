@@ -1,0 +1,37 @@
+{
+ "_label": "HAND-WRITTEN TEST FIXTURE. Scripts the model side only; tool results are produced by the real tools at test time. Not a real model run; usage and cost are invented.",
+ "turns": [
+  {
+   "tool_calls": [
+    {
+     "name": "get_stock",
+     "input": {
+      "sku": "42"
+     }
+    }
+   ]
+  },
+  {
+   "tool_calls": [
+    {
+     "name": "get_stock",
+     "input": {
+      "sku": "SKU-0042"
+     }
+    }
+   ]
+  },
+  {
+   "text": "We have 55 units of item 42 (Thermos Steel 500ml)."
+  }
+ ],
+ "result": {
+  "num_turns": 3,
+  "total_cost_usd": 0.00030000000000000003,
+  "duration_ms": 3000,
+  "usage": {
+   "input_tokens": 1500,
+   "output_tokens": 180
+  }
+ }
+}

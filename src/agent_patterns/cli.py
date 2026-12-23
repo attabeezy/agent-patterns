@@ -1,6 +1,17 @@
-"""Command line entry point."""
+"""Command line entry point.
+
+patterns demo                      render result tables from results/ (offline)
+patterns estimate                  character-based cost estimate per pattern (offline)
+patterns eval p1 [--runs 3]        print the plan and estimate (offline)
+patterns eval p1 --live            run it (costs money; checks the ledger cap)
+"""
+
+from __future__ import annotations
 
 import argparse
+from pathlib import Path
+
+from agent_patterns.runner import DEV_MODEL
 
 DESCRIPTION = "Agent patterns that show their evidence."
 
@@ -8,10 +19,48 @@ DESCRIPTION = "Agent patterns that show their evidence."
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="patterns", description=DESCRIPTION)
     sub = parser.add_subparsers(dest="command")
-    sub.add_parser("demo", help="Run the offline demo from saved data (no API key).")
+    demo = sub.add_parser("demo", help="Render result tables from saved results (no API key).")
+    demo.add_argument("--results-dir", type=Path, default=None)
+    sub.add_parser("estimate", help="Offline cost estimate for the first 5 live runs per arm.")
+    ev = sub.add_parser("eval", help="Plan (default) or run (--live) a pattern's eval.")
+    ev.add_argument("pattern", choices=["p1", "p5"])
+    ev.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
+    ev.add_argument("--model", default=DEV_MODEL)
+    ev.add_argument("--runs", type=int, default=3, help="Runs per task per arm.")
+    ev.add_argument("--tasks", default="", help="Comma-separated task ids (default: all).")
+    ev.add_argument("--name", default="sweep", help="Result file name suffix.")
+    ev.add_argument("--allow-over-2", action="store_true", help="Allow a sweep estimated > $2.")
     args = parser.parse_args(argv)
+
     if args.command == "demo":
-        print("demo: not built yet")
+        from agent_patterns import report
+
+        print(report.render_all(args.results_dir or report.RESULTS_DIR))
+        return 0
+    if args.command == "estimate":
+        from agent_patterns.patterns_registry import PATTERNS, PATTERNS_DIR, load
+
+        for key, folder in PATTERNS.items():
+            if not (PATTERNS_DIR / folder / "eval.py").exists():
+                continue
+            print(load(key, "eval").plan_text(DEV_MODEL, 3, None) + "\n")
+        return 0
+    if args.command == "eval":
+        from agent_patterns.patterns_registry import load
+
+        mod = load(args.pattern, "eval")
+        task_ids = [t for t in args.tasks.split(",") if t] or None
+        if not args.live:
+            print(mod.plan_text(args.model, args.runs, task_ids))
+            return 0
+        path = mod.run_live(
+            model=args.model,
+            runs_per_task=args.runs,
+            task_ids=task_ids,
+            name=args.name,
+            allow_over_2=args.allow_over_2,
+        )
+        print(f"wrote {path}")
         return 0
     parser.print_help()
     return 0
