@@ -39,6 +39,7 @@ def build_results(
     n_runs_per_task: int,
     frozen: bool = False,
     held_out: bool = False,
+    probe: bool = False,
     date: str | None = None,
 ) -> dict[str, Any]:
     models = sorted({r.model for r in runs})
@@ -68,6 +69,7 @@ def build_results(
         "arms": arms,
         "frozen": frozen,
         "held_out": held_out,
+        "probe": probe,
         "cost_usd": round(sum(r.cost_usd for r in runs), 6),
         "rows": rows,
         "summary": summary,

@@ -29,6 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     ev.add_argument("--runs", type=int, default=3, help="Runs per task per arm.")
     ev.add_argument("--tasks", default="", help="Comma-separated task ids (default: all).")
     ev.add_argument("--name", default="sweep", help="Result file name suffix.")
+    ev.add_argument("--probe", action="store_true", help="Mark results as a probe (not headline).")
     ev.add_argument("--allow-over-2", action="store_true", help="Allow a sweep estimated > $2.")
     args = parser.parse_args(argv)
 
@@ -59,6 +60,7 @@ def main(argv: list[str] | None = None) -> int:
             task_ids=task_ids,
             name=args.name,
             allow_over_2=args.allow_over_2,
+            probe=args.probe,
         )
         print(f"wrote {path}")
         return 0

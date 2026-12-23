@@ -250,3 +250,40 @@ def test_results_roundtrip(tmp_path):
     assert (tmp_path / "p1-tool-errors" / "raw" / "2026-12-23-unit.jsonl").exists()
     table = report.render_study("p1-tool-errors", report.latest_result("p1-tool-errors", tmp_path))
     assert "0 of 1 (0%)" in table and "1 of 1 (100%)" in table and "claude-haiku-5-5" in table
+
+
+def test_probe_results_are_not_headline(tmp_path):
+    runs = [
+        metrics.RunMetrics(
+            "t1",
+            "naive",
+            0,
+            "claude-haiku-5-5",
+            True,
+            "success",
+            False,
+            3,
+            10,
+            2,
+            0,
+            0,
+            0.001,
+            100,
+            110,
+            "result_message",
+        )
+    ]
+    doc = results.build_results(
+        study="p1-tool-errors",
+        script="x.py",
+        runs=runs,
+        arms=["naive"],
+        n_tasks=1,
+        n_runs_per_task=1,
+        date="2026-12-23",
+        probe=True,
+    )
+    results.write_results(doc, runs, tmp_path, "probe")
+    assert report.latest_result("p1-tool-errors", tmp_path) is None
+    probe = report.latest_result("p1-tool-errors", tmp_path, include_probes=True)
+    assert "PROBE" in report.render_study("p1-tool-errors", probe)

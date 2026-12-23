@@ -31,9 +31,14 @@ STUDIES: dict[str, dict[str, Any]] = {
 BASE_HEADERS = ["Arm", "Model", "Date", "Runs", "Task success", "Median turns", "Cost (USD)"]
 
 
-def latest_result(study: str, results_dir: Path = RESULTS_DIR) -> dict[str, Any] | None:
-    files = sorted((Path(results_dir) / study).glob("*.json"))
-    return json.loads(files[-1].read_text()) if files else None
+def latest_result(
+    study: str, results_dir: Path = RESULTS_DIR, include_probes: bool = False
+) -> dict[str, Any] | None:
+    """Newest result file for a study. Probe runs (small checks before a sweep) are not
+    headline results and are skipped unless include_probes is set."""
+    docs = [json.loads(f.read_text()) for f in sorted((Path(results_dir) / study).glob("*.json"))]
+    docs = [d for d in docs if include_probes or not d.get("probe")]
+    return docs[-1] if docs else None
 
 
 def _table(headers: list[str], rows: list[list[str]]) -> str:
@@ -70,6 +75,7 @@ def render_study(study: str, doc: dict[str, Any] | None) -> str:
             "",
             f"{doc['n_tasks']} tasks x {doc['n_runs_per_task']} runs per arm. "
             f"Commit {doc['git_commit']}. Frozen: {doc['frozen']}."
+            + (" PROBE, not a headline result." if doc.get("probe") else "")
             + (" STALE." if doc.get("stale") else ""),
         ]
     return "\n".join(out)

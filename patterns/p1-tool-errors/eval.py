@@ -99,6 +99,7 @@ def run_live(
     task_ids: list[str] | None,
     name: str,
     allow_over_2: bool = False,
+    probe: bool = False,
     results_dir: Path = REPO_ROOT / "results",
     ledger_path: Path = REPO_ROOT / "ledger.csv",
 ) -> Path:
@@ -149,6 +150,7 @@ def run_live(
         arms=list(ARMS),
         n_tasks=len(tasks),
         n_runs_per_task=runs_per_task,
+        probe=probe,
     )
     return write_results(doc, done, results_dir, name)
 
