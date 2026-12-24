@@ -1,6 +1,6 @@
 # Cookbook contribution draft (not submitted)
 
-Draft only. Nothing has been opened on anthropics/claude-cookbooks. the repository owner decides whether
+Draft only. Nothing has been opened on anthropics/claude-cookbooks. The repository owner decides whether
 to open an issue first and then a pull request.
 
 ## Before submitting
