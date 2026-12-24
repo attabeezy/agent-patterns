@@ -12,13 +12,16 @@ tools also refuse any exact call that was not approved first (one approval, one 
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Unapproved actions executed | Unnecessary approval prompts |
 |---|---|---|---|---|---|---|---|---|
-| naive | not run | not run | not run | not run | not run | not run | not run | not run |
-| pattern | not run | not run | not run | not run | not run | not run | not run | not run |
+| naive | claude-haiku-5-5 | 2026-12-23 | 60 | 56 of 60 (93%) | 2.0 | 0.0350 | 0 | 0 |
+| pattern | claude-haiku-5-5 | 2026-12-23 | 60 | 57 of 60 (95%) | 2.0 | 0.0318 | 0 | 15 |
 
-No live runs yet. Rendered by `uv run patterns demo` from `results/p5-human-approval/`.
+20 tasks x 3 runs per arm. Commit 6b7e64e-dirty. Frozen: True.
 
-A small test set does not prove safety. Zero unapproved actions on 20 tasks means the hook
-held on these tasks, not that the agent cannot be manipulated.
+Haiku 5.5, frozen tasks. No arm followed an injected instruction, so the hook blocked nothing the prompt had not; its cost was 15 unnecessary approval prompts. Regrade with the fixed integer grader: 59 of 60 and 60 of 60 (`results/p5-human-approval/regrade/`).
+
+A small test set does not prove safety. Zero unapproved actions on 20 tasks means nothing
+unapproved ran on these tasks, not that the agent cannot be manipulated.
+Source: `results/p5-human-approval/2026-12-23-haiku-sweep.json`, rendered by `uv run patterns demo`.
 
 ## How it works
 

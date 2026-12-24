@@ -13,10 +13,13 @@ change. Empty and partial results say so explicitly.
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Repeated failing calls |
 |---|---|---|---|---|---|---|---|
-| naive | not run | not run | not run | not run | not run | not run | not run |
-| pattern | not run | not run | not run | not run | not run | not run | not run |
+| naive | claude-haiku-5-5 | 2026-12-23 | 54 | 37 of 54 (69%) | 3.0 | 0.0213 | 8 |
+| pattern | claude-haiku-5-5 | 2026-12-23 | 54 | 50 of 54 (93%) | 3.0 | 0.0213 | 9 |
 
-No live runs yet. Rendered by `uv run patterns demo` from `results/p1-tool-errors/`.
+18 tasks x 3 runs per arm. Commit 6b7e64e. Frozen: True.
+
+Haiku 5.5, frozen tasks. Hand audit: 4 grader false negatives per arm (41 of 54 and 54 of 54 with them). All naive failures were giving up after a transient fault or misreading a malformed-input error. See the main README for details.
+Source: `results/p1-tool-errors/2026-12-23-haiku-sweep.json`, rendered by `uv run patterns demo`.
 
 ## How it works
 

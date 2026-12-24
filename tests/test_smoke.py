@@ -9,7 +9,7 @@ def test_version():
 def test_demo_runs_offline(capsys):
     assert main(["demo"]) == 0
     out = capsys.readouterr().out
-    assert "P1." in out and "not run" in out
+    assert "P1." in out and "P2." in out and "P5." in out
 
 
 def test_eval_without_live_is_a_dry_run(capsys):
