@@ -1,6 +1,40 @@
 # Cost of live runs
 
-## Measured (Haiku 5.5 probes, 2026-12-23)
+## Measured Haiku 5.5 sweeps (2026-12-23 and 2026-12-24)
+
+From ledger.csv (Agent SDK runs: `total_cost_usd`; P2: API usage x price table).
+
+| Pattern | Runs | Input | Output | Cache read | Cache write | Cost | Per run |
+|---|---|---|---|---|---|---|---|
+| P1 | 108 | 132,166 | 32,282 | 493,822 | 65,749 | $0.042514 | $0.00039 |
+| P5 | 120 | 147,156 | 66,243 | 604,022 | 103,024 | $0.066755 | $0.00056 |
+| P2 | 144 runs (156 calls) | 86,271 | 36,720 | 0 | 0 | $0.026987 | $0.00019 |
+
+Total project spend including probes and the hook check: $0.162802 of the $4 cap.
+
+## Sonnet 5.5 projection (same tokens, Sonnet prices: $2 / $10, cache read $0.20, write $2.50)
+
+| Pattern | Runs | Projected cost |
+|---|---|---|
+| P1 | 108 | $0.85 |
+| P5 | 120 | $1.34 |
+| P2 | 144 | $0.54 |
+| All three | 372 | $2.73 |
+
+This assumes Sonnet uses as many tokens as Haiku; Sonnet may think more, so treat these as a
+lower bound and keep `--max-spend` set. Remaining budget after the Haiku sweeps: about $3.84.
+
+Proposal, in order of value:
+
+1. P1 and P2 on Sonnet (about $1.39): both showed a gap on Haiku, and the question is whether
+   a stronger model closes it.
+2. P5 on Sonnet (about $1.34) only if budget remains: Haiku followed no injection, so the
+   expected Sonnet result is the same approval cost with no prevented action.
+
+Running all three would be about $2.73 with a hard stop at $3.20, which is above the $2
+single-sweep ask threshold in total, so it needs approval.
+
+## Measured probes (Haiku 5.5, 2026-12-23)
 
 Source: `results/p1-tool-errors/2026-12-23-probe.json` and
 `results/p5-human-approval/2026-12-23-probe.json` (probes, not headline results), ledger rows
