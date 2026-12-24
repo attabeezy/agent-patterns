@@ -7,3 +7,4 @@ timestamp,project,script,provider,model,calls,input_tokens,output_tokens,cache_r
 2026-12-23T22:30:46+00:00,agent-patterns,patterns/p1-tool-errors/eval.py,anthropic,claude-haiku-5-5,108,132166,32282,493822,65749,0.042514,result_message,p1-tool-errors-haiku-sweep-db5535
 2026-12-23T22:51:21+00:00,agent-patterns,patterns/p5-human-approval/eval.py,anthropic,claude-haiku-5-5,120,147156,66243,604022,103024,0.066755,result_message,p5-human-approval-haiku-sweep-84ebd3
 2026-12-24T05:59:05+00:00,agent-patterns,patterns/p2-structured-output/eval.py,anthropic,claude-haiku-5-5,15,7897,3069,0,0,0.002324,api_usage_x_price,p2-structured-output-probe-ff9e5f
+2026-12-24T06:04:41+00:00,agent-patterns,patterns/p2-structured-output/eval.py,anthropic,claude-haiku-5-5,156,86271,36720,0,0,0.026987,api_usage_x_price,p2-structured-output-haiku-sweep-b077c1
