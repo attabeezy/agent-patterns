@@ -37,7 +37,14 @@ ARMS: dict[str, Extract] = {
 ASK_ABOVE_USD = 2.0
 
 
-async def run_one(client: Any, task: dict[str, Any], arm: str, rep: int, model: str) -> RunMetrics:
+async def run_one(
+    client: Any,
+    task: dict[str, Any],
+    arm: str,
+    rep: int,
+    model: str,
+    outputs: list[dict[str, Any]] | None = None,
+) -> RunMetrics:
     record, run, info = None, ApiRun(), {"repairs": 0}
     try:
         record, run, info = await ARMS[arm](client, task["email"], model)
@@ -46,6 +53,16 @@ async def run_one(client: Any, task: dict[str, Any], arm: str, rep: int, model: 
     g = grade_record(record, task["expected"])
     t = run.totals()
     valid = schema_valid(record)
+    if outputs is not None:
+        outputs.append(
+            {
+                "task_id": task["id"],
+                "arm": arm,
+                "rep": rep,
+                "record": record,
+                "reply_texts": [c.text for c in run.calls],
+            }
+        )
     return RunMetrics(
         task_id=task["id"],
         arm=arm,
@@ -83,6 +100,7 @@ async def run_eval(
     arms: list[str] | None = None,
     on_run: Callable[[RunMetrics], None] | None = None,
     guard: SpendGuard | None = None,
+    outputs: list[dict[str, Any]] | None = None,
 ) -> list[RunMetrics]:
     out = []
     guard = guard or SpendGuard(None)
@@ -93,7 +111,7 @@ async def run_eval(
                     guard.check()
                 except SpendStop:
                     return out
-                m = await run_one(client, task, arm, rep, model)
+                m = await run_one(client, task, arm, rep, model, outputs)
                 guard.add(m.cost_usd)
                 out.append(m)
                 if on_run:
@@ -158,9 +176,20 @@ def run_live(
     client = AsyncAnthropic(api_key=key)
     done: list[RunMetrics] = []
     guard = SpendGuard(max_spend)
+    outputs: list[dict[str, Any]] = []
     sweep = f"{STUDY}-{name}-{uuid.uuid4().hex[:6]}"
     try:
-        asyncio.run(run_eval(client, tasks, model, runs_per_task, on_run=done.append, guard=guard))
+        asyncio.run(
+            run_eval(
+                client,
+                tasks,
+                model,
+                runs_per_task,
+                on_run=done.append,
+                guard=guard,
+                outputs=outputs,
+            )
+        )
     finally:
         if done:
             ledger.append_row(
@@ -190,4 +219,10 @@ def run_live(
         frozen=frozen(TASKS_PATH),
     )
     doc |= {"spend_limit_usd": max_spend, "stopped_early": guard.stopped}
-    return write_results(doc, done, results_dir, name)
+    path = write_results(doc, done, results_dir, name)
+    import json
+
+    with (path.parent / "raw" / f"{path.stem}-outputs.jsonl").open("w") as f:
+        for o in outputs:
+            f.write(json.dumps(o, sort_keys=True) + "\n")
+    return path

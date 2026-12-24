@@ -1,0 +1,177 @@
+{
+  "arms": [
+    "prompt_only",
+    "structured",
+    "validated"
+  ],
+  "cost_usd": 0.002324,
+  "date": "2026-12-24",
+  "frozen": false,
+  "git_commit": "06bce81",
+  "held_out": false,
+  "models": [
+    "claude-haiku-5-5"
+  ],
+  "n_runs_per_task": 1,
+  "n_tasks": 5,
+  "probe": true,
+  "provider": "anthropic",
+  "rows": [
+    {
+      "arm": "prompt_only",
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.000744,
+      "counters": {
+        "clarification_correct": 5,
+        "fields_correct": 35,
+        "invented_values": 0,
+        "repairs": 0,
+        "schema_invalid": 0
+      },
+      "errors": 0,
+      "input_tokens": 989,
+      "latency_ms": [
+        2546,
+        1600,
+        1765,
+        2087,
+        1402
+      ],
+      "max_turns": 1,
+      "median_latency_ms": 1765,
+      "median_turns": 1,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "output_tokens": 1290,
+      "passes": 5,
+      "runs": 5,
+      "turns": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "arm": "structured",
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.000681,
+      "counters": {
+        "clarification_correct": 4,
+        "fields_correct": 34,
+        "invented_values": 0,
+        "repairs": 0,
+        "schema_invalid": 0
+      },
+      "errors": 0,
+      "input_tokens": 3454,
+      "latency_ms": [
+        2307,
+        1101,
+        1464,
+        871,
+        1169
+      ],
+      "max_turns": 1,
+      "median_latency_ms": 1169,
+      "median_turns": 1,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "output_tokens": 671,
+      "passes": 4,
+      "runs": 5,
+      "turns": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "arm": "validated",
+      "cache_read_tokens": 0,
+      "cache_write_tokens": 0,
+      "cost_usd": 0.000899,
+      "counters": {
+        "clarification_correct": 5,
+        "fields_correct": 35,
+        "invented_values": 0,
+        "repairs": 0,
+        "schema_invalid": 0
+      },
+      "errors": 0,
+      "input_tokens": 3454,
+      "latency_ms": [
+        1132,
+        1529,
+        1698,
+        3112,
+        1072
+      ],
+      "max_turns": 1,
+      "median_latency_ms": 1529,
+      "median_turns": 1,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "output_tokens": 1108,
+      "passes": 5,
+      "runs": 5,
+      "turns": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "script": "patterns/p2-structured-output/eval.py",
+  "spend_limit_usd": 0.05,
+  "stopped_early": false,
+  "study": "p2-structured-output",
+  "summary": {
+    "prompt_only": {
+      "clarification_correct": 5,
+      "cost_usd": 0.000744,
+      "fields_correct": 35,
+      "invented_values": 0,
+      "max_turns": 1,
+      "median_latency_ms": 1765,
+      "median_turns": 1,
+      "pass": "5/5",
+      "repairs": 0,
+      "schema_invalid": 0
+    },
+    "structured": {
+      "clarification_correct": 4,
+      "cost_usd": 0.000681,
+      "fields_correct": 34,
+      "invented_values": 0,
+      "max_turns": 1,
+      "median_latency_ms": 1169,
+      "median_turns": 1,
+      "pass": "4/5",
+      "repairs": 0,
+      "schema_invalid": 0
+    },
+    "validated": {
+      "clarification_correct": 5,
+      "cost_usd": 0.000899,
+      "fields_correct": 35,
+      "invented_values": 0,
+      "max_turns": 1,
+      "median_latency_ms": 1529,
+      "median_turns": 1,
+      "pass": "5/5",
+      "repairs": 0,
+      "schema_invalid": 0
+    }
+  }
+}
