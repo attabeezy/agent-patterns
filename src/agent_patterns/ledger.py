@@ -75,9 +75,19 @@ def total_spend(path: Path) -> float:
         return sum(float(r["cost_usd"] or 0) for r in csv.DictReader(f))
 
 
-def check_cap(path: Path, planned_usd: float = 0.0, cap_usd: float = CAP_USD) -> float:
-    """Return current spend; raise CapExceeded if spend is at the cap or the plan crosses it."""
+def check_cap(
+    path: Path,
+    planned_usd: float = 0.0,
+    cap_usd: float = CAP_USD,
+    max_spend_usd: float | None = None,
+) -> float:
+    """Return current spend; raise CapExceeded if spend is at the cap or the plan crosses it.
+
+    With ``max_spend_usd`` (a sweep's hard stop, enforced by SpendGuard) the plan is the smaller
+    of the estimate and the hard stop: the sweep cannot spend more than its hard stop."""
     spent = total_spend(path)
+    if max_spend_usd is not None:
+        planned_usd = min(planned_usd, max_spend_usd)
     if spent >= cap_usd:
         raise CapExceeded(f"ledger total ${spent:.4f} is at or above the ${cap_usd:.2f} cap")
     if spent + planned_usd > cap_usd:

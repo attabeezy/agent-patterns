@@ -421,3 +421,19 @@ def test_report_shows_one_row_per_model(tmp_path):
     out = report.render_study("p1-tool-errors", report.latest_results("p1-tool-errors", tmp_path))
     rows = [x for x in out.splitlines() if x.startswith("| naive")]
     assert len(rows) == 2 and "haiku" in rows[0] and "sonnet" in rows[1]
+
+
+def test_check_cap_uses_hard_stop_when_set(tmp_path):
+    path = tmp_path / "ledger.csv"
+    ledger.append_row(path, ledger.LedgerRow("s.py", "m", 1, 0, 0, 0, 0, 1.0649))
+    # no hard stop: the estimate is the plan, and 1.0649 + 2.94 > 4.00 is refused
+    with pytest.raises(ledger.CapExceeded):
+        ledger.check_cap(path, planned_usd=2.94)
+    # hard stop 1.60 bounds the sweep: 1.0649 + 1.60 <= 4.00 passes
+    assert ledger.check_cap(path, planned_usd=2.94, max_spend_usd=1.60) == pytest.approx(1.0649)
+    # hard stop that would cross the cap is still refused
+    with pytest.raises(ledger.CapExceeded):
+        ledger.check_cap(path, planned_usd=5.0, max_spend_usd=3.0)
+    # an estimate below the hard stop is used as is
+    with pytest.raises(ledger.CapExceeded):
+        ledger.check_cap(path, planned_usd=3.0, max_spend_usd=3.5)

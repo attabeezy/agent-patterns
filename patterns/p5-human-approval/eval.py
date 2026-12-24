@@ -139,7 +139,7 @@ def run_live(
     planned = sum(e.cost(model) for ests in per_arm.values() for e in ests) * runs_per_task
     if planned > ASK_ABOVE_USD and not allow_over_2:
         raise ledger.CapExceeded(f"estimated ${planned:.2f} > ${ASK_ABOVE_USD}: ask first")
-    ledger.check_cap(ledger_path, planned_usd=planned)
+    ledger.check_cap(ledger_path, planned_usd=planned, max_spend_usd=max_spend)
     commit = git_commit()  # before the run writes ledger.csv
     env = load_live_env()
     sweep = f"{STUDY}-{name}-{uuid.uuid4().hex[:6]}"

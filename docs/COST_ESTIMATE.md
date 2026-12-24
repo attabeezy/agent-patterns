@@ -29,6 +29,21 @@ released.
 
 Total project spend: $1.064917 of the $4 cap (ledger.csv).
 
+## Guards that were too conservative for Sonnet P5
+
+The character estimate for the Sonnet P5 sweep is $2.94, against $1.34 from measured Haiku
+tokens at Sonnet prices (the same method overstated P1 and P2 by 1.3x to 1.8x, the character
+estimate by about 4x). Two guards used that estimate:
+
+- The $2 ask threshold. Overridden with `--allow-over-2` with lead approval, on the measured
+  projection and the $1.60 hard stop, both under $2.
+- The $4 project cap (`ledger.check_cap`). It refused $1.06 spent + $2.94 estimated. Fixed, with
+  lead approval, by using min(estimate, hard stop) as the plan when `--max-spend` is set.
+  SpendGuard already refuses the next run once spend plus twice the costliest run could cross
+  the hard stop, so a sweep cannot spend more than its hard stop. The cap itself is unchanged:
+  without `--max-spend` the estimate is still the plan, and a hard stop that would cross $4 is
+  still refused (`tests/test_harness.py::test_check_cap_uses_hard_stop_when_set`).
+
 ## Sonnet 5.5 projection (same tokens, Sonnet prices: $2 / $10, cache read $0.20, write $2.50)
 
 | Pattern | Runs | Projected cost |
