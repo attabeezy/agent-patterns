@@ -14,13 +14,14 @@ validator's findings.
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
 |---|---|---|---|---|---|---|---|---|---|
 | prompt_only | claude-haiku-5-5 | 2026-12-24 | 48 | 33 of 48 (69%) | 1.0 | 0.0084 | 321 | 0 | 0 |
+| prompt_only | claude-sonnet-5-5 | 2026-12-24 | 48 | 33 of 48 (69%) | 1.0 | 0.1313 | 321 | 0 | 0 |
 | structured | claude-haiku-5-5 | 2026-12-24 | 48 | 26 of 48 (54%) | 1.0 | 0.0077 | 314 | 0 | 0 |
+| structured | claude-sonnet-5-5 | 2026-12-24 | 48 | 31 of 48 (65%) | 1.0 | 0.1235 | 319 | 0 | 0 |
 | validated | claude-haiku-5-5 | 2026-12-24 | 48 | 37 of 48 (77%) | 1.0 | 0.0109 | 325 | 0 | 0 |
+| validated | claude-sonnet-5-5 | 2026-12-24 | 48 | 43 of 48 (90%) | 1.0 | 0.1626 | 331 | 0 | 0 |
 
-16 tasks x 3 runs per arm. Commit c791f9c. Frozen: True.
-
-Haiku 5.5, frozen tasks. The validator's repair fixed out-of-range and product-mismatch cases (10 of 12 runs on s09 to s12, against 0 of 12 for structured outputs alone); over-flagging `needs_clarification` remains the main error in every arm.
-Source: `results/p2-structured-output/2026-12-24-haiku-sweep.json`, rendered by `uv run patterns demo`.
+Frozen grading, the primary record. s05, s08 and s14 have an ambiguous expected `needs_clarification`; without them (subset made after seeing results) Haiku gives 30, 25, 37 of 39 and Sonnet 27, 25, 37 of 39. See the main README and `results/p2-structured-output/regrade/`.
+Source: `results/p2-structured-output/2026-12-24-haiku-sweep.json` and `2026-12-24-sonnet-sweep.json`, rendered by `uv run patterns demo`.
 
 ## How it works
 

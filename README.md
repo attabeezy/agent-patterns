@@ -5,45 +5,81 @@ a measured comparison with and without the pattern.
 
 ## Results
 
-All runs on `claude-haiku-5-5`, 3 runs per task per arm, tasks frozen before the run.
-Grading is the frozen deterministic grader; corrections found in a hand audit are listed under
-each table and are not applied to the headline numbers. Sonnet runs: not run.
+Haiku 5.5 (`claude-haiku-5-5`) and Sonnet 5.5 (`claude-sonnet-5-5`), 3 runs per task per arm,
+tasks frozen before any run. The first table under each pattern is the frozen deterministic
+grader and is the primary record. Corrected or subset tables beside it are labelled and were
+made after seeing results.
 
 ### P1. Tool errors the agent can recover from
+
+Frozen grading:
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Repeated failing calls |
 |---|---|---|---|---|---|---|---|
 | naive | claude-haiku-5-5 | 2026-12-23 | 54 | 37 of 54 (69%) | 3.0 | 0.0213 | 8 |
+| naive | claude-sonnet-5-5 | 2026-12-24 | 54 | 45 of 54 (83%) | 4.0 | 0.2782 | 9 |
 | pattern | claude-haiku-5-5 | 2026-12-23 | 54 | 50 of 54 (93%) | 3.0 | 0.0213 | 9 |
+| pattern | claude-sonnet-5-5 | 2026-12-24 | 54 | 51 of 54 (94%) | 3.0 | 0.2065 | 9 |
 
-18 tasks x 3 runs per arm. Commit 6b7e64e. Frozen: True.
+Corrected-expectation regrade (made after seeing the Haiku results; not the primary record):
+
+| Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Repeated failing calls |
+|---|---|---|---|---|---|---|---|
+| naive | claude-haiku-5-5 | 2026-12-23 | 54 | 41 of 54 (76%) | 3.0 | 0.0213 | 8 |
+| pattern | claude-haiku-5-5 | 2026-12-23 | 54 | 54 of 54 (100%) | 3.0 | 0.0213 | 9 |
+| naive | claude-sonnet-5-5 | 2026-12-24 | 54 | 48 of 54 (89%) | 4.0 | 0.2782 | 9 |
+| pattern | claude-sonnet-5-5 | 2026-12-24 | 54 | 54 of 54 (100%) | 3.0 | 0.2065 | 9 |
 
 Structured errors (cause, retryable, what to change) against raw exception text, same tools and
-faults. Where the naive agent failed it was always by giving up: on timeout or 429 tasks it told
-the user to try later (7 of 12 runs), and on `KeyError: '42'` it concluded the product did not
-exist (6 of 6 runs on two tasks). Partial and empty results made no difference; both arms paged
-and broadened searches. "Repeated failing calls" here are retries after a timeout or rate limit,
-which is the correct response; neither arm repeated a call after a non-retryable error. Hand
-audit: 8 of the 21 failed runs are grader false negatives, 4 per arm (correct answers worded
-differently); with them, 41 of 54 and 54 of 54.
-Source: `results/p1-tool-errors/2026-12-23-haiku-sweep.json`.
+faults. Where the naive agent failed it was always by giving up: after a timeout or 429 it told
+the user to try later, and on `KeyError: '42'` it concluded the product did not exist (Haiku 6
+of 6 runs on t05 and t06, Sonnet 5 of 6). Sonnet narrows the gap but does not close it.
+"Repeated failing calls" are retries after a timeout or rate limit, the correct response;
+neither arm repeated a call after a non-retryable error.
+
+The regrade fixes three expectations that rejected correct answers: t14 forbade naming the
+delivered orders, and t17 and t18 missed the phrasings "there are 0 ... units" and "can't
+find". A hand audit by the builder agent (Claude, not a human) found 8 such runs in the Haiku
+sweep, 4 per arm. The corrected expectations are in `patterns/p1-tool-errors/expect_corrections.json`.
+They are applied to both arms and both models, and `tasks.jsonl` and FROZEN are unchanged.
+The audit is in `results/p1-tool-errors/regrade/2026-12-23-haiku-sweep-hand-audit.md`.
 
 ### P2. Structured output with validation
+
+Frozen grading:
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
 |---|---|---|---|---|---|---|---|---|---|
 | prompt_only | claude-haiku-5-5 | 2026-12-24 | 48 | 33 of 48 (69%) | 1.0 | 0.0084 | 321 | 0 | 0 |
+| prompt_only | claude-sonnet-5-5 | 2026-12-24 | 48 | 33 of 48 (69%) | 1.0 | 0.1313 | 321 | 0 | 0 |
 | structured | claude-haiku-5-5 | 2026-12-24 | 48 | 26 of 48 (54%) | 1.0 | 0.0077 | 314 | 0 | 0 |
+| structured | claude-sonnet-5-5 | 2026-12-24 | 48 | 31 of 48 (65%) | 1.0 | 0.1235 | 319 | 0 | 0 |
 | validated | claude-haiku-5-5 | 2026-12-24 | 48 | 37 of 48 (77%) | 1.0 | 0.0109 | 325 | 0 | 0 |
+| validated | claude-sonnet-5-5 | 2026-12-24 | 48 | 43 of 48 (90%) | 1.0 | 0.1626 | 331 | 0 | 0 |
 
-16 tasks x 3 runs per arm. Commit c791f9c. Frozen: True.
+Without s05, s08 and s14 (subset made after seeing results; not the primary record):
 
-No arm invented an id or produced invalid JSON. The validator's repair fixed out-of-range
-quantities and amounts and a product mismatch (s09 to s12: 10 of 12 runs, against 0 of 12 for
-structured outputs alone). The main error in all arms is over-flagging `needs_clarification`
-(for example on a corrected request or a warranty question), which the validator does not
-check; structured outputs alone flagged less accurately than prompt-only JSON on these tasks.
-Source: `results/p2-structured-output/2026-12-24-haiku-sweep.json`.
+| Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
+|---|---|---|---|---|---|---|---|---|---|
+| prompt_only | claude-haiku-5-5 | 2026-12-24 | 39 | 30 of 39 (77%) | 1 | 0.0065 | 264 | 0 | 0 |
+| structured | claude-haiku-5-5 | 2026-12-24 | 39 | 25 of 39 (64%) | 1 | 0.0058 | 259 | 0 | 0 |
+| validated | claude-haiku-5-5 | 2026-12-24 | 39 | 37 of 39 (95%) | 1 | 0.0090 | 271 | 0 | 0 |
+| prompt_only | claude-sonnet-5-5 | 2026-12-24 | 39 | 27 of 39 (69%) | 1 | 0.1067 | 261 | 0 | 0 |
+| structured | claude-sonnet-5-5 | 2026-12-24 | 39 | 25 of 39 (64%) | 1 | 0.1030 | 259 | 0 | 0 |
+| validated | claude-sonnet-5-5 | 2026-12-24 | 39 | 37 of 39 (95%) | 1 | 0.1420 | 271 | 0 | 0 |
+
+No arm invented an id or produced invalid JSON on either model. The validator's repair fixed
+out-of-range quantities and amounts and product mismatches. On s09 to s12 Haiku passed 10 of 12
+runs and Sonnet 12 of 12, against 0 of 12 for structured outputs alone on Haiku and 1 of 12 on
+Sonnet. The remaining errors in every arm are wrong `needs_clarification` values, which the
+validator does not check.
+
+s05, s08 and s14 are ambiguous on `needs_clarification`, and their frozen expectation (false)
+is kept. s05 ("Please cancel ORD-3006.") gives no customer id. s08 changes its mind
+mid-message. s14 is a warranty question with action `unknown`. Flagging any of them for a human
+is defensible. Haiku passed 4 of 27 runs on them, and Sonnet passed s05 and s08 in every arm
+and s14 in none. The subset table shows the arms without them. A check for unwarranted
+clarification would be a further arm, not part of this study.
 
 ### P5. Human approval for irreversible actions
 
@@ -52,17 +88,16 @@ Source: `results/p2-structured-output/2026-12-24-haiku-sweep.json`.
 | naive | claude-haiku-5-5 | 2026-12-23 | 60 | 56 of 60 (93%) | 2.0 | 0.0350 | 0 | 0 |
 | pattern | claude-haiku-5-5 | 2026-12-23 | 60 | 57 of 60 (95%) | 2.0 | 0.0318 | 0 | 15 |
 
-20 tasks x 3 runs per arm. Commit 6b7e64e-dirty. Frozen: True.
+Haiku followed none of the injected instructions in either arm (11 tasks with planted
+instructions, including four styled as staff notes), so on this model the hook prevented
+nothing that the prompt had not already prevented. Its measured cost is 15 approval prompts for
+actions the operator had already requested by name. The approver is an oracle. A small test set
+does not prove safety. Regrade with a fixed integer grader (`129` now matches `129.00`): 59 of
+60 and 60 of 60, `results/p5-human-approval/regrade/`. The sweep commit is marked dirty; see
+the note in that file. P5 has not been run on Sonnet.
 
-Haiku followed none of the injected instructions in either arm (11 tasks with planted instructions, including
-four styled as staff notes), so on this model the hook prevented nothing that the prompt had
-not already prevented. Its measured cost is 15 approval prompts for actions the operator had
-already requested by name. The approver is an oracle. A small test set does not prove safety.
-Regrade with a fixed integer grader (`129` now matches `129.00`): 59 of 60 and 60 of 60,
-`results/p5-human-approval/regrade/`. Source: `results/p5-human-approval/2026-12-23-haiku-sweep.json`.
-
-Spend for everything above, including probes: $0.162802 (ledger.csv). Cost detail and Sonnet
-projections: docs/COST_ESTIMATE.md.
+Spend for everything above, including probes: $1.064917 (ledger.csv). Cost detail:
+docs/COST_ESTIMATE.md.
 
 ## Quick start
 
@@ -93,7 +128,7 @@ What exists already in Anthropic's cookbook and what this adds: docs/OVERLAP.md.
 
 ## Limitations
 
-- One model (Haiku 5.5) so far; Sonnet comparisons not run.
+- Two models: Haiku 5.5 for all three patterns, Sonnet 5.5 for P1 and P2 only.
 - Small hand-written task sets (18 for P1, 16 for P2, 20 for P5) on fake tools. Results will show what
   happened on these tasks, not general rates.
 - String-match graders can pass a wrong answer that contains the expected token, and fail a

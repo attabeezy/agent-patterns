@@ -10,7 +10,24 @@ From ledger.csv (Agent SDK runs: `total_cost_usd`; P2: API usage x price table).
 | P5 | 120 | 147,156 | 66,243 | 604,022 | 103,024 | $0.066755 | $0.00056 |
 | P2 | 144 runs (156 calls) | 86,271 | 36,720 | 0 | 0 | $0.026987 | $0.00019 |
 
-Total project spend including probes and the hook check: $0.162802 of the $4 cap.
+Total spend before the Sonnet sweeps, including probes and the hook check: $0.162802.
+
+## Measured Sonnet 5.5 sweeps (2026-12-24)
+
+Released with a combined hard stop of $1.80 and an abort if the first 5 runs of either sweep
+projected the sweep above its limit (P1 limit $1.20, P2 limit $1.31 = $1.80 minus P1 spend).
+
+| Pattern | Runs | Input | Output | Cache read | Cache write | Cost | Per run | Projection after 5 runs |
+|---|---|---|---|---|---|---|---|---|
+| P1 | 108 | 132,180 | 26,851 | 469,766 | 71,847 | $0.484677 | $0.0045 | $0.50 |
+| P2 | 144 runs (156 calls) | 86,244 | 24,495 | 0 | 0 | $0.417438 | $0.0029 | $0.36 |
+
+Both together: $0.902115, below the $1.80 stop and the earlier same-token projection ($1.39).
+P1 needed `--allow-over-2` because its character-based estimate ($3.3 for the sweep) is about
+4x the measured cost; the hard stop and the 5-run check stayed below $2. P5 on Sonnet was not
+released.
+
+Total project spend: $1.064917 of the $4 cap (ledger.csv).
 
 ## Sonnet 5.5 projection (same tokens, Sonnet prices: $2 / $10, cache read $0.20, write $2.50)
 
@@ -24,7 +41,7 @@ Total project spend including probes and the hook check: $0.162802 of the $4 cap
 This assumes Sonnet uses as many tokens as Haiku; Sonnet may think more, so treat these as a
 lower bound and keep `--max-spend` set. Remaining budget after the Haiku sweeps: about $3.84.
 
-Proposal, in order of value:
+Proposal made before the Sonnet runs (P1 and P2 were then released, see above):
 
 1. P1 and P2 on Sonnet (about $1.39): both showed a gap on Haiku, and the question is whether
    a stronger model closes it.
