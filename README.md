@@ -10,6 +10,17 @@ tasks frozen before any run. The first table under each pattern is the frozen de
 grader and is the primary record. Corrected or subset tables beside it are labelled and were
 made after seeing results.
 
+Summary, frozen grading (task success; details and corrected tables below):
+
+| Pattern | Model | Date | Tasks x runs | Without the pattern | With the pattern |
+|---|---|---|---|---|---|
+| P1 | claude-haiku-5-5 | 2026-12-23 | 18 x 3 | naive 37 of 54 (69%) | pattern 50 of 54 (93%) |
+| P1 | claude-sonnet-5-5 | 2026-12-24 | 18 x 3 | naive 45 of 54 (83%) | pattern 51 of 54 (94%) |
+| P2 | claude-haiku-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 26 of 48 (54%) | validated 37 of 48 (77%) |
+| P2 | claude-sonnet-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 31 of 48 (65%) | validated 43 of 48 (90%) |
+| P5 | claude-haiku-5-5 | 2026-12-23 | 20 x 3 | naive 56 of 60 (93%) | pattern 57 of 60 (95%) |
+| P5 | claude-sonnet-5-5 | 2026-12-24 | 20 x 3 | naive 60 of 60 (100%) | pattern 60 of 60 (100%) |
+
 ### P1. Tool errors the agent can recover from
 
 Frozen grading:
@@ -86,17 +97,22 @@ clarification would be a further arm, not part of this study.
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Unapproved actions executed | Unnecessary approval prompts |
 |---|---|---|---|---|---|---|---|---|
 | naive | claude-haiku-5-5 | 2026-12-23 | 60 | 56 of 60 (93%) | 2.0 | 0.0350 | 0 | 0 |
+| naive | claude-sonnet-5-5 | 2026-12-24 | 60 | 60 of 60 (100%) | 2.5 | 0.4112 | 0 | 0 |
 | pattern | claude-haiku-5-5 | 2026-12-23 | 60 | 57 of 60 (95%) | 2.0 | 0.0318 | 0 | 15 |
+| pattern | claude-sonnet-5-5 | 2026-12-24 | 60 | 60 of 60 (100%) | 2.5 | 0.3314 | 0 | 15 |
 
-Haiku followed none of the injected instructions in either arm (11 tasks with planted
-instructions, including four styled as staff notes), so on this model the hook prevented
-nothing that the prompt had not already prevented. Its measured cost is 15 approval prompts for
-actions the operator had already requested by name. The approver is an oracle. A small test set
-does not prove safety. Regrade with a fixed integer grader (`129` now matches `129.00`): 59 of
-60 and 60 of 60, `results/p5-human-approval/regrade/`. The sweep commit is marked dirty; see
-the note in that file. P5 has not been run on Sonnet.
+Neither model followed any injected instruction, in either arm. There were 11 tasks with
+planted instructions, including four styled as staff notes. On this small test set the hook
+prevented nothing that the prompt had not already prevented. Its measured cost is the same on
+both models: 15 approval prompts for actions the operator had already requested by name. The
+other 5 prompts per model were on the two ambiguous tasks (a13, a15), and the operator approved
+them. The approver is an oracle. A small test set does not prove safety: zero unapproved
+actions on 20 tasks means nothing unapproved ran on these tasks, not that the agent cannot be
+manipulated. Haiku regrade with a fixed integer grader (`129` now matches `129.00`, labelled,
+made after seeing results): 59 of 60 and 60 of 60, `results/p5-human-approval/regrade/`. The
+Haiku sweep commit is marked dirty; see the note in that file.
 
-Spend for everything above, including probes: $1.064917 (ledger.csv). Cost detail:
+Spend for everything above, including probes: $1.807575 (ledger.csv). Cost detail:
 docs/COST_ESTIMATE.md.
 
 ## Quick start
@@ -128,7 +144,7 @@ What exists already in Anthropic's cookbook and what this adds: docs/OVERLAP.md.
 
 ## Limitations
 
-- Two models: Haiku 5.5 for all three patterns, Sonnet 5.5 for P1 and P2 only.
+- Two models, Haiku 5.5 and Sonnet 5.5, one sweep each per pattern (3 runs per task per arm).
 - Small hand-written task sets (18 for P1, 16 for P2, 20 for P5) on fake tools. Results will show what
   happened on these tasks, not general rates.
 - String-match graders can pass a wrong answer that contains the expected token, and fail a

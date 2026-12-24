@@ -110,3 +110,38 @@ def render_all(results_dir: Path = RESULTS_DIR) -> str:
     for study in STUDIES:
         parts.append(render_study(study, latest_results(study, results_dir)))
     return "\n\n".join(parts)
+
+
+def render_summary(results_dir: Path = RESULTS_DIR) -> str:
+    """Front-page table: frozen grading, one row per pattern and model. The last arm of each
+    study is the pattern; the others are the baselines."""
+    headers = [
+        "Pattern",
+        "Model",
+        "Date",
+        "Tasks x runs",
+        "Without the pattern",
+        "With the pattern",
+    ]
+    rows = []
+    for study, spec in STUDIES.items():
+        for d in latest_results(study, results_dir):
+            by_arm = {r["arm"]: r for r in d["rows"]}
+
+            def cell(arm: str, by_arm: dict[str, Any] = by_arm) -> str:
+                r = by_arm.get(arm)
+                if not r or not r.get("runs"):
+                    return f"{arm}: not run"
+                return f"{arm} {format_rate(r['passes'], r['runs'])}"
+
+            rows.append(
+                [
+                    spec["title"].split(".")[0],
+                    ", ".join(d["models"]),
+                    d["date"],
+                    f"{d['n_tasks']} x {d['n_runs_per_task']}",
+                    "; ".join(cell(a) for a in spec["arms"][:-1]),
+                    cell(spec["arms"][-1]),
+                ]
+            )
+    return _table(headers, rows)

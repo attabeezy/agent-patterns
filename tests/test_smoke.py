@@ -40,3 +40,14 @@ def test_frozen_task_files_are_unchanged():
     for tasks in (Path(__file__).parents[1] / "patterns").glob("*/tasks.jsonl"):
         if (tasks.parent / "FROZEN").exists():
             assert frozen(tasks), tasks
+
+
+def test_readme_summary_matches_results():
+    from pathlib import Path
+
+    from agent_patterns import report
+
+    readme = (Path(__file__).parents[1] / "README.md").read_text()
+    summary = report.render_summary()
+    assert len(summary.splitlines()) >= 7
+    assert summary in readme

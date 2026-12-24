@@ -21,13 +21,15 @@ projected the sweep above its limit (P1 limit $1.20, P2 limit $1.31 = $1.80 minu
 |---|---|---|---|---|---|---|---|---|
 | P1 | 108 | 132,180 | 26,851 | 469,766 | 71,847 | $0.484677 | $0.0045 | $0.50 |
 | P2 | 144 runs (156 calls) | 86,244 | 24,495 | 0 | 0 | $0.417438 | $0.0029 | $0.36 |
+| P5 | 120 | 147,140 | 50,207 | 575,966 | 81,944 | $0.742658 | $0.0062 | $0.62 |
 
 Both together: $0.902115, below the $1.80 stop and the earlier same-token projection ($1.39).
+P5 was released separately with a $1.60 hard stop and cost $0.742658, against a same-token
+projection of $1.34 and a character estimate of $2.94.
 P1 needed `--allow-over-2` because its character-based estimate ($3.3 for the sweep) is about
-4x the measured cost; the hard stop and the 5-run check stayed below $2. P5 on Sonnet was not
-released.
+4x the measured cost; the hard stop and the 5-run check stayed below $2.
 
-Total project spend: $1.064917 of the $4 cap (ledger.csv).
+Total project spend: $1.807575 of the $4 cap (ledger.csv).
 
 ## Guards that were too conservative for Sonnet P5
 
