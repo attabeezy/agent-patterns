@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-24",
+  "tasks_sha256": "6f4617814e0eed293c2f5baa2fc534faec5b0a0f1df51c304ce09f449e67f38d",
+  "n_tasks": 16,
+  "note": "Frozen before the Haiku sweep. tasks.jsonl must not change; eval checks this sha."
+}
