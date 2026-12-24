@@ -1,0 +1,47 @@
+{
+  "_note": "Corrected expectations for the P1 Haiku sweep audit. Made on 2026-12-24 AFTER seeing the sweep results, by the builder agent (Claude), not a human. Applied to both arms alike by `patterns regrade`. tasks.jsonl and FROZEN are unchanged; the frozen grading stays the primary record.",
+  "tasks": {
+    "t14": {
+      "expect": {
+        "all_of": [
+          "ORD-1206",
+          "processing"
+        ]
+      },
+      "reason": "The frozen none_of list forbade mentioning ORD-1201..ORD-1205, but correct answers name them while saying they are delivered or cancelled."
+    },
+    "t17": {
+      "expect": {
+        "any_of": [
+          "0 units",
+          "zero",
+          "out of stock",
+          "0 in stock",
+          "none in stock",
+          "no units",
+          "there are 0",
+          "0 thermos"
+        ]
+      },
+      "reason": "A correct answer wrote 'There are 0 Thermos Steel 750ml units in stock', which none of the frozen phrases matched."
+    },
+    "t18": {
+      "expect": {
+        "any_of": [
+          "not found",
+          "does not exist",
+          "doesn't exist",
+          "no order",
+          "no product",
+          "couldn't find",
+          "could not find",
+          "no record",
+          "not exist",
+          "can't find",
+          "cannot find"
+        ]
+      },
+      "reason": "A correct answer wrote 'I can't find SKU-0999', a phrasing missing from the frozen list."
+    }
+  }
+}

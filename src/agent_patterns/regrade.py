@@ -32,7 +32,16 @@ def text_only_failure(detail: str) -> bool:
     return bool(parts) and all(p.startswith(TEXT_PROBLEMS) for p in parts)
 
 
-def regrade(results_json: Path, tasks_path: Path, note: str) -> tuple[dict[str, Any], Path]:
+def regrade(
+    results_json: Path,
+    tasks_path: Path,
+    note: str,
+    corrections: dict[str, Any] | None = None,
+    suffix: str = "regraded",
+) -> tuple[dict[str, Any], Path]:
+    """``corrections`` maps task id -> {"expect": ..., "reason": ...}. A corrected expectation
+    replaces the frozen one for this regrade only, for every arm alike; tasks.jsonl is not
+    touched."""
     results_json = Path(results_json)
     doc = json.loads(results_json.read_text())
     stem = results_json.stem
@@ -48,7 +57,8 @@ def regrade(results_json: Path, tasks_path: Path, note: str) -> tuple[dict[str, 
         task = tasks[r.task_id]
         if not r.passed and text_only_failure(r.grade_detail) and not task.get("alternatives"):
             text = final_text(traces / f"{r.task_id}-{r.arm}-{r.rep}.jsonl")
-            ok, detail = check_text(text, task["expect"])
+            expect = (corrections or {}).get(r.task_id, {}).get("expect", task["expect"])
+            ok, detail = check_text(text, expect)
             if ok:
                 changed.append(f"{r.task_id}-{r.arm}-{r.rep}")
                 r.passed, r.grade_detail = True, f"regraded ok (was: {r.grade_detail})"
@@ -69,10 +79,42 @@ def regrade(results_json: Path, tasks_path: Path, note: str) -> tuple[dict[str, 
         "changed_runs": changed,
         "original_git_commit": doc["git_commit"],
     }
-    out = study_dir / "regrade" / f"{stem}-regraded.json"
+    out = study_dir / "regrade" / f"{stem}-{suffix}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(new, indent=2, sort_keys=True) + "\n")
-    with (study_dir / "regrade" / f"{stem}-regraded.jsonl").open("w") as f:
+    with (study_dir / "regrade" / f"{stem}-{suffix}.jsonl").open("w") as f:
         for r in runs:
             f.write(json.dumps(r.to_dict(), sort_keys=True) + "\n")
+    return new, out
+
+
+def subset(results_json: Path, exclude: list[str], note: str) -> tuple[dict[str, Any], Path]:
+    """Recompute a sweep's table without some tasks (from its raw runs). Written to regrade/."""
+    results_json = Path(results_json)
+    doc = json.loads(results_json.read_text())
+    study_dir = results_json.parent
+    runs = [
+        RunMetrics(**json.loads(x))
+        for x in (study_dir / "raw" / f"{results_json.stem}.jsonl").read_text().splitlines()
+    ]
+    runs = [r for r in runs if r.task_id not in exclude]
+    new = build_results(
+        study=doc["study"],
+        script="src/agent_patterns/regrade.py",
+        runs=runs,
+        arms=doc["arms"],
+        n_tasks=len({r.task_id for r in runs}),
+        n_runs_per_task=doc["n_runs_per_task"],
+        frozen=doc["frozen"],
+        date=doc["date"],
+    )
+    new |= {
+        "subset_of": results_json.name,
+        "excluded_tasks": exclude,
+        "subset_note": note,
+        "original_git_commit": doc["git_commit"],
+    }
+    out = study_dir / "regrade" / f"{results_json.stem}-excluding-{'-'.join(exclude)}.json"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(new, indent=2, sort_keys=True) + "\n")
     return new, out

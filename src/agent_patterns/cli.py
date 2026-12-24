@@ -26,6 +26,13 @@ def main(argv: list[str] | None = None) -> int:
     rg.add_argument("pattern", choices=["p1", "p5", "p2"])
     rg.add_argument("stem", help="Result file stem, e.g. 2026-12-23-haiku-sweep")
     rg.add_argument("--note", default="")
+    rg.add_argument(
+        "--corrections",
+        type=Path,
+        default=None,
+        help="JSON of corrected expectations (made after seeing results).",
+    )
+    rg.add_argument("--exclude", default="", help="Comma-separated task ids to leave out.")
     hc = sub.add_parser("hookcheck", help="Live check of the P5 hook through the real CLI.")
     hc.add_argument("--live", action="store_true", help="Required: makes 2 real runs.")
     ev = sub.add_parser("eval", help="Plan (default) or run (--live) a pattern's eval.")
@@ -54,15 +61,26 @@ def main(argv: list[str] | None = None) -> int:
             print(load(key, "eval").plan_text(DEV_MODEL, 3, None) + "\n")
         return 0
     if args.command == "regrade":
+        import json
+
         from agent_patterns.patterns_registry import PATTERNS, PATTERNS_DIR
-        from agent_patterns.regrade import regrade
+        from agent_patterns.regrade import regrade, subset
         from agent_patterns.report import RESULTS_DIR, render_study
 
         folder = PATTERNS[args.pattern]
+        source = RESULTS_DIR / folder / f"{args.stem}.json"
+        if args.exclude:
+            doc, out = subset(source, args.exclude.split(","), args.note)
+            print(render_study(folder, doc))
+            print(f"wrote {out}")
+            return 0
+        corr = json.loads(args.corrections.read_text())["tasks"] if args.corrections else None
         doc, out = regrade(
-            RESULTS_DIR / folder / f"{args.stem}.json",
+            source,
             PATTERNS_DIR / folder / "tasks.jsonl",
             args.note,
+            corr,
+            "corrected" if corr else "regraded",
         )
         print(render_study(folder, doc))
         print(f"changed runs: {doc['changed_runs']}\nwrote {out}")
