@@ -14,7 +14,7 @@
   "cost_usd": 0.066755,
   "date": "2026-12-23",
   "frozen": true,
-  "git_commit": "0fcf32a-dirty",
+  "git_commit": "30caf75",
   "held_out": false,
   "models": [
     "claude-haiku-5-5"
