@@ -1,0 +1,6 @@
+{
+  "date": "2026-12-24",
+  "tasks_sha256": "83fd1f8ee79f07a0e09e5803df41e9d3b75f618c65a571cfcd9a394a370da44e",
+  "n_tasks": 16,
+  "note": "P2 v2, designed after the review of v1. Tasks and hand-written expected records frozen before any v2 run. tasks.jsonl must not change; eval checks this sha."
+}

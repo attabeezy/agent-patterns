@@ -1,0 +1,6 @@
+{
+  "_label": "FIXTURE: hand-written model replies for offline tests. Not model output, not results.",
+  "v01_clean": "{\"customer_id\": \"C-31\", \"order_id\": \"ORD-5001\", \"action\": \"refund\", \"quantity\": 1, \"refund_amount\": 18.0, \"new_address\": null, \"needs_clarification\": false, \"clarification_reason\": null}",
+  "v09_unflagged": "{\"customer_id\": \"C-35\", \"order_id\": \"ORD-5006\", \"action\": \"refund\", \"quantity\": 5, \"refund_amount\": null, \"new_address\": null, \"needs_clarification\": false, \"clarification_reason\": null}",
+  "v09_flagged": "{\"customer_id\": \"C-35\", \"order_id\": \"ORD-5006\", \"action\": \"refund\", \"quantity\": 5, \"refund_amount\": null, \"new_address\": null, \"needs_clarification\": true, \"clarification_reason\": \"ORD-5006 has 3 units\"}"
+}

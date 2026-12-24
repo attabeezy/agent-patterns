@@ -27,6 +27,15 @@ STUDIES: dict[str, dict[str, Any]] = {
             ("Schema invalid", "schema_invalid"),
         ],
     },
+    "p2v2-structured-output": {
+        "title": "P2 v2. Structured output with validation, same order data in every arm",
+        "arms": ["prompt_only", "structured", "validated"],
+        "counters": [
+            ("Fields correct (7 per run)", "fields_correct"),
+            ("Invented values", "invented_values"),
+            ("Schema invalid", "schema_invalid"),
+        ],
+    },
     "p5-human-approval": {
         "title": "P5. Human approval for irreversible actions",
         "arms": ["naive", "pattern"],

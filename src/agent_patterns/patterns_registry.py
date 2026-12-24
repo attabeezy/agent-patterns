@@ -21,6 +21,7 @@ PATTERNS = {
     "p1": "p1-tool-errors",
     "p5": "p5-human-approval",
     "p2": "p2-structured-output",
+    "p2v2": "p2v2-structured-output",
 }
 
 

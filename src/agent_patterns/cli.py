@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     demo.add_argument("--results-dir", type=Path, default=None)
     sub.add_parser("estimate", help="Offline cost estimate for the first 5 live runs per arm.")
     rg = sub.add_parser("regrade", help="Re-apply the current text grader to a saved sweep.")
-    rg.add_argument("pattern", choices=["p1", "p5", "p2"])
+    rg.add_argument("pattern", choices=["p1", "p5", "p2", "p2v2"])
     rg.add_argument("stem", help="Result file stem, e.g. 2026-12-23-haiku-sweep")
     rg.add_argument("--note", default="")
     rg.add_argument(
@@ -36,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
     hc = sub.add_parser("hookcheck", help="Live check of the P5 hook through the real CLI.")
     hc.add_argument("--live", action="store_true", help="Required: makes 2 real runs.")
     ev = sub.add_parser("eval", help="Plan (default) or run (--live) a pattern's eval.")
-    ev.add_argument("pattern", choices=["p1", "p5", "p2"])
+    ev.add_argument("pattern", choices=["p1", "p5", "p2", "p2v2"])
     ev.add_argument("--live", action="store_true", help="Make real API calls (costs money).")
     ev.add_argument("--model", default=DEV_MODEL)
     ev.add_argument("--runs", type=int, default=3, help="Runs per task per arm.")

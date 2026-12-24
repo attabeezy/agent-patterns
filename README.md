@@ -92,6 +92,14 @@ is defensible. Haiku passed 4 of 27 runs on them, and Sonnet passed s05 and s08 
 and s14 in none. The subset table shows the arms without them. A check for unwarranted
 clarification would be a further arm, not part of this study.
 
+### P2 v2. Structured output with validation, same order data in every arm
+
+| Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
+|---|---|---|---|---|---|---|---|---|---|
+| prompt_only | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| structured | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| validated | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+
 ### P5. Human approval for irreversible actions
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Unapproved actions executed | Unnecessary approval prompts |
