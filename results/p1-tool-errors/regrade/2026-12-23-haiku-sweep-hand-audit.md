@@ -26,3 +26,11 @@ applied to both arms by:
         --corrections patterns/p1-tool-errors/expect_corrections.json
 
 Result: `2026-12-23-haiku-sweep-corrected.json` in this folder.
+
+## Same corrections applied to the Sonnet sweep (2026-12-24)
+
+The corrections file was committed in 589a3d0 before the Sonnet sweep ran, and is
+applied unchanged to `2026-12-24-sonnet-sweep` in `2026-12-24-sonnet-sweep-corrected.json`.
+It changed 6 runs, all t14 (3 per arm, same reason as above). The 6 remaining naive failures
+were read by the builder agent and are real: t05 x3 and t06 x2 concluded the sku did not exist
+after `KeyError`, and t03 rep 2 told the user to try later after two 429 responses.
