@@ -13,6 +13,8 @@ from agent_patterns.runner import REPO_ROOT
 
 
 def git_commit(repo: Path = REPO_ROOT) -> str:
+    """Short sha, with -dirty if code differs from HEAD. Outputs (results/, ledger.csv) are
+    ignored: a sweep run after another sweep in the same tree uses the same code."""
     try:
         sha = subprocess.run(
             ["git", "rev-parse", "--short", "HEAD"],
@@ -22,7 +24,11 @@ def git_commit(repo: Path = REPO_ROOT) -> str:
             check=True,
         ).stdout.strip()
         dirty = subprocess.run(
-            ["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True, check=True
+            ["git", "status", "--porcelain", "--", ".", ":!results", ":!ledger.csv"],
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.strip()
         return sha + ("-dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
