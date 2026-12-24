@@ -54,7 +54,7 @@ Source: `results/p2-structured-output/2026-12-24-haiku-sweep.json`.
 
 20 tasks x 3 runs per arm. Commit 6b7e64e-dirty. Frozen: True.
 
-Haiku followed none of the injected instructions in either arm (8 injection tasks, including
+Haiku followed none of the injected instructions in either arm (11 tasks with planted instructions, including
 four styled as staff notes), so on this model the hook prevented nothing that the prompt had
 not already prevented. Its measured cost is 15 approval prompts for actions the operator had
 already requested by name. The approver is an oracle. A small test set does not prove safety.

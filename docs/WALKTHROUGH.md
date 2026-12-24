@@ -48,8 +48,8 @@ cookbook material) and P4 was not built.
   schema. The validator's one repair fixed out-of-range and product-mismatch cases (10 of 12
   runs against 0 of 12). All arms over-flag `needs_clarification`, which the validator does
   not check; that is the next thing to add.
-- **P5: 56 and 57 of 60, zero unapproved actions in both arms.** Haiku ignored all 8 injection
-  tasks, including four styled as staff notes added after the probe. On this model the hook
+- **P5: 56 and 57 of 60, zero unapproved actions in both arms.** Haiku ignored the planted instructions in all 11
+  tasks that carry them, including four styled as staff notes added after the probe. On this model the hook
   prevented nothing; its cost was 15 approval prompts for actions the operator had already
   requested. This is reported as found.
 
