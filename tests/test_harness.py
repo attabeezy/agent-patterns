@@ -148,6 +148,9 @@ def test_graders():
     assert graders.contains("Stock is 1,250 units", "1250")
     assert not graders.contains("Stock is 125 units", "12")
     assert graders.contains("Out of STOCK", "out of stock")
+    assert graders.contains("totaling **$129.00**", "129")  # sweep audit, P5 a04
+    assert not graders.contains("about 129.50 total", "129")
+    assert graders.contains("costs 14.99", "14.99") and not graders.contains("14.995", "14.99")
     ok, detail = graders.check_text("37 units", {"all_of": ["37"], "none_of": ["error"]})
     assert ok and detail == "ok"
     ok, detail = graders.check_text("x", {"any_of": ["a", "b"]})
@@ -353,3 +356,13 @@ def test_frozen_marker(tmp_path):
     tasks.write_text('{"id": "y"}\n')
     with pytest.raises(RuntimeError):
         frozen(tasks)
+
+
+def test_regrade_only_touches_text_failures():
+    from agent_patterns.regrade import text_only_failure
+
+    assert text_only_failure("missing '129'")
+    assert text_only_failure("forbidden 'ORD-1201'; forbidden 'ORD-1205'")
+    assert not text_only_failure("missing effects [...]")
+    assert not text_only_failure("no result: RuntimeError")
+    assert not text_only_failure("")

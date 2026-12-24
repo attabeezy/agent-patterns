@@ -13,9 +13,14 @@ def normalize(text: str) -> str:
 
 
 def contains(text: str, needle: str) -> bool:
-    """Case-insensitive match. Pure numbers must match as whole numbers, not substrings."""
+    """Case-insensitive match. Pure numbers must match as whole numbers, not substrings.
+    An integer needle also matches the same number written with zero decimals ("129.00");
+    the first version rejected that, found in the 2026-12-23 sweep audit (P5 a04)."""
     t, n = normalize(text), normalize(needle)
-    if re.fullmatch(r"\d+(\.\d+)?", n):
+    if re.fullmatch(r"\d+", n):
+        pat = rf"(?<![\d.]){re.escape(n)}(?:\.0+)?(?![\d]|\.\d)"
+        return re.search(pat, t) is not None
+    if re.fullmatch(r"\d+\.\d+", n):
         return re.search(rf"(?<![\d.]){re.escape(n)}(?![\d]|\.\d)", t) is not None
     return n in t
 

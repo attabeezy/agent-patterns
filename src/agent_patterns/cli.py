@@ -22,6 +22,10 @@ def main(argv: list[str] | None = None) -> int:
     demo = sub.add_parser("demo", help="Render result tables from saved results (no API key).")
     demo.add_argument("--results-dir", type=Path, default=None)
     sub.add_parser("estimate", help="Offline cost estimate for the first 5 live runs per arm.")
+    rg = sub.add_parser("regrade", help="Re-apply the current text grader to a saved sweep.")
+    rg.add_argument("pattern", choices=["p1", "p5", "p2"])
+    rg.add_argument("stem", help="Result file stem, e.g. 2026-12-23-haiku-sweep")
+    rg.add_argument("--note", default="")
     hc = sub.add_parser("hookcheck", help="Live check of the P5 hook through the real CLI.")
     hc.add_argument("--live", action="store_true", help="Required: makes 2 real runs.")
     ev = sub.add_parser("eval", help="Plan (default) or run (--live) a pattern's eval.")
@@ -48,6 +52,20 @@ def main(argv: list[str] | None = None) -> int:
             if not (PATTERNS_DIR / folder / "eval.py").exists():
                 continue
             print(load(key, "eval").plan_text(DEV_MODEL, 3, None) + "\n")
+        return 0
+    if args.command == "regrade":
+        from agent_patterns.patterns_registry import PATTERNS, PATTERNS_DIR
+        from agent_patterns.regrade import regrade
+        from agent_patterns.report import RESULTS_DIR, render_study
+
+        folder = PATTERNS[args.pattern]
+        doc, out = regrade(
+            RESULTS_DIR / folder / f"{args.stem}.json",
+            PATTERNS_DIR / folder / "tasks.jsonl",
+            args.note,
+        )
+        print(render_study(folder, doc))
+        print(f"changed runs: {doc['changed_runs']}\nwrote {out}")
         return 0
     if args.command == "hookcheck":
         if not args.live:
