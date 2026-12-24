@@ -114,7 +114,7 @@ def run_live(
     env = load_live_env()
     sweep = f"{STUDY}-{name}-{uuid.uuid4().hex[:6]}"
     done: list[RunMetrics] = []
-    guard = SpendGuard(max_spend)
+    guard = SpendGuard(max_spend, planned_runs=len(tasks) * len(ARMS) * runs_per_task)
     try:
         asyncio.run(
             run_eval(
@@ -158,7 +158,12 @@ def run_live(
         commit=commit,
         frozen=frozen(TASKS_PATH),
     )
-    doc |= {"spend_limit_usd": max_spend, "stopped_early": guard.stopped}
+    doc |= {
+        "spend_limit_usd": max_spend,
+        "stopped_early": guard.stopped,
+        "stop_reason": guard.reason,
+        "projection_after_first_runs_usd": guard.projection,
+    }
     return write_results(doc, done, results_dir, name)
 
 

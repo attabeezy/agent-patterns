@@ -56,36 +56,51 @@ def _table(headers: list[str], rows: list[list[str]]) -> str:
     return "\n".join(lines)
 
 
-def render_study(study: str, doc: dict[str, Any] | None) -> str:
+def latest_results(study: str, results_dir: Path = RESULTS_DIR) -> list[dict[str, Any]]:
+    """Newest non-probe result per model set, oldest model first (so Haiku before Sonnet)."""
+    docs = [json.loads(f.read_text()) for f in sorted((Path(results_dir) / study).glob("*.json"))]
+    newest: dict[tuple[str, ...], dict[str, Any]] = {}
+    for d in docs:
+        if not d.get("probe"):
+            newest[tuple(d["models"])] = d
+    return sorted(newest.values(), key=lambda d: (d["date"], d["models"]))
+
+
+def render_study(study: str, doc: dict[str, Any] | list[dict[str, Any]] | None) -> str:
+    """One table per study; one row per arm and result file (one per model)."""
     spec = STUDIES[study]
+    docs = [d for d in (doc if isinstance(doc, list) else [doc]) if d]
     headers = BASE_HEADERS + [h for h, _ in spec["counters"]]
     rows = []
-    by_arm = {r["arm"]: r for r in (doc or {}).get("rows", [])}
     for arm in spec["arms"]:
-        r = by_arm.get(arm)
-        if r is None or not r.get("runs"):
+        found = False
+        for d in docs:
+            r = {x["arm"]: x for x in d.get("rows", [])}.get(arm)
+            if r is None or not r.get("runs"):
+                continue
+            found = True
+            rows.append(
+                [
+                    arm,
+                    ", ".join(r["models"]),
+                    d["date"],
+                    str(r["runs"]),
+                    format_rate(r["passes"], r["runs"]),
+                    str(r["median_turns"]),
+                    f"{r['cost_usd']:.4f}",
+                ]
+                + [str(r["counters"].get(k, 0)) for _, k in spec["counters"]]
+            )
+        if not found:
             rows.append([arm] + ["not run"] * (len(headers) - 1))
-            continue
-        rows.append(
-            [
-                arm,
-                ", ".join(r["models"]),
-                doc["date"],
-                str(r["runs"]),
-                format_rate(r["passes"], r["runs"]),
-                str(r["median_turns"]),
-                f"{r['cost_usd']:.4f}",
-            ]
-            + [str(r["counters"].get(k, 0)) for _, k in spec["counters"]]
-        )
     out = [f"### {spec['title']}", "", _table(headers, rows)]
-    if doc:
+    for d in docs:
         out += [
             "",
-            f"{doc['n_tasks']} tasks x {doc['n_runs_per_task']} runs per arm. "
-            f"Commit {doc['git_commit']}. Frozen: {doc['frozen']}."
-            + (" PROBE, not a headline result." if doc.get("probe") else "")
-            + (" STALE." if doc.get("stale") else ""),
+            f"{', '.join(d['models'])}: {d['n_tasks']} tasks x {d['n_runs_per_task']} runs per "
+            f"arm. Commit {d['git_commit']}. Frozen: {d['frozen']}."
+            + (" PROBE, not a headline result." if d.get("probe") else "")
+            + (" STALE." if d.get("stale") else ""),
         ]
     return "\n".join(out)
 
@@ -93,5 +108,5 @@ def render_study(study: str, doc: dict[str, Any] | None) -> str:
 def render_all(results_dir: Path = RESULTS_DIR) -> str:
     parts = []
     for study in STUDIES:
-        parts.append(render_study(study, latest_result(study, results_dir)))
+        parts.append(render_study(study, latest_results(study, results_dir)))
     return "\n\n".join(parts)

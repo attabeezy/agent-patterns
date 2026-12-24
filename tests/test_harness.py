@@ -366,3 +366,58 @@ def test_regrade_only_touches_text_failures():
     assert not text_only_failure("missing effects [...]")
     assert not text_only_failure("no result: RuntimeError")
     assert not text_only_failure("")
+
+
+def test_spend_guard_aborts_on_projection():
+    from agent_patterns.evalloop import SpendGuard, SpendStop
+
+    g = SpendGuard(1.0, planned_runs=100, check_after=5)
+    for _ in range(5):
+        g.check()
+        g.add(0.02)  # projects 2.00 for 100 runs
+    with pytest.raises(SpendStop):
+        g.check()
+    assert "project $2.00" in g.reason
+    ok = SpendGuard(1.0, planned_runs=100, check_after=5)
+    for _ in range(6):
+        ok.check()
+        ok.add(0.005)
+    assert ok.projection == pytest.approx(0.5)
+
+
+def test_report_shows_one_row_per_model(tmp_path):
+    for model, date in (("claude-haiku-5-5", "2026-12-23"), ("claude-sonnet-5-5", "2026-12-24")):
+        runs = [
+            metrics.RunMetrics(
+                "t1",
+                arm,
+                0,
+                model,
+                True,
+                "success",
+                False,
+                2,
+                1,
+                1,
+                0,
+                0,
+                0.01,
+                10,
+                10,
+                "model_usage",
+            )
+            for arm in ("naive", "pattern")
+        ]
+        doc = results.build_results(
+            study="p1-tool-errors",
+            script="x",
+            runs=runs,
+            arms=["naive", "pattern"],
+            n_tasks=1,
+            n_runs_per_task=1,
+            date=date,
+        )
+        results.write_results(doc, runs, tmp_path, f"sweep-{model}")
+    out = report.render_study("p1-tool-errors", report.latest_results("p1-tool-errors", tmp_path))
+    rows = [x for x in out.splitlines() if x.startswith("| naive")]
+    assert len(rows) == 2 and "haiku" in rows[0] and "sonnet" in rows[1]

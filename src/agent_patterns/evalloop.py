@@ -24,21 +24,43 @@ class SpendStop(Exception):
 
 class SpendGuard:
     """Hard stop for a sweep: refuse the next run when spend so far plus twice the most
-    expensive run seen could cross the limit. No limit means no check."""
+    expensive run seen could cross the limit. With ``planned_runs``, also stop after the first
+    ``check_after`` runs if their mean cost projects the whole sweep above the limit. No limit
+    means no check."""
 
-    def __init__(self, limit_usd: float | None):
+    def __init__(
+        self, limit_usd: float | None, planned_runs: int | None = None, check_after: int = 5
+    ):
         self.limit = limit_usd
+        self.planned = planned_runs
+        self.check_after = check_after
         self.spent = 0.0
         self.max_run = 0.0
+        self.runs = 0
         self.stopped = False
+        self.reason = ""
+        self.projection: float | None = None
 
     def check(self) -> None:
-        if self.limit is not None and self.spent + 2 * self.max_run > self.limit:
+        if self.limit is None:
+            return
+        if self.planned and self.runs >= self.check_after and self.projection is None:
+            self.projection = self.spent / self.runs * self.planned
+            if self.projection > self.limit:
+                self.stopped = True
+                self.reason = (
+                    f"first {self.runs} runs project ${self.projection:.2f} for "
+                    f"{self.planned} runs, above ${self.limit:.2f}"
+                )
+                raise SpendStop(self.reason)
+        if self.spent + 2 * self.max_run > self.limit:
             self.stopped = True
-            raise SpendStop(f"spent ${self.spent:.4f} of ${self.limit:.2f}; stopping")
+            self.reason = f"spent ${self.spent:.4f} of ${self.limit:.2f}"
+            raise SpendStop(self.reason)
 
     def add(self, cost: float) -> None:
         self.spent += cost
+        self.runs += 1
         self.max_run = max(self.max_run, cost)
 
 

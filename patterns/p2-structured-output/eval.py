@@ -175,7 +175,7 @@ def run_live(
 
     client = AsyncAnthropic(api_key=key)
     done: list[RunMetrics] = []
-    guard = SpendGuard(max_spend)
+    guard = SpendGuard(max_spend, planned_runs=len(tasks) * len(ARMS) * runs_per_task)
     outputs: list[dict[str, Any]] = []
     sweep = f"{STUDY}-{name}-{uuid.uuid4().hex[:6]}"
     try:
@@ -218,7 +218,12 @@ def run_live(
         commit=commit,
         frozen=frozen(TASKS_PATH),
     )
-    doc |= {"spend_limit_usd": max_spend, "stopped_early": guard.stopped}
+    doc |= {
+        "spend_limit_usd": max_spend,
+        "stopped_early": guard.stopped,
+        "stop_reason": guard.reason,
+        "projection_after_first_runs_usd": guard.projection,
+    }
     path = write_results(doc, done, results_dir, name)
     import json
 
