@@ -29,7 +29,19 @@ projection of $1.34 and a character estimate of $2.94.
 P1 needed `--allow-over-2` because its character-based estimate ($3.3 for the sweep) is about
 4x the measured cost; the hard stop and the 5-run check stayed below $2.
 
-Total project spend: $1.807575 of the $4 cap (ledger.csv).
+## P2 v2 sweeps (2026-12-24 and 2026-12-25)
+
+Released after the review with a hard stop of $0.90 for both models and the 5-run projection
+abort (Haiku limit $0.10, Sonnet $0.86).
+
+| Model | Runs | Input | Output | Cost | Projection after 5 runs |
+|---|---|---|---|---|---|
+| Haiku 5.5 | 144 | 150,039 | 35,249 | $0.032628 | $0.04 |
+| Sonnet 5.5 | 144 | 150,039 | 16,298 | $0.463058 | $0.40 |
+
+Both: $0.495686.
+
+Total project spend: $2.303261 of the $4 cap (ledger.csv).
 
 ## Guards that were too conservative for Sonnet P5
 

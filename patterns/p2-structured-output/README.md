@@ -1,4 +1,4 @@
-# P2. Structured output with validation
+# P2 v1 (earlier study). Validation against order data the other arms did not have
 
 **Problem.** Structured outputs guarantee JSON that matches the schema, not JSON that is
 right. An extractor can fill an order id the email never mentions, accept 20 staplers from
@@ -20,7 +20,15 @@ validator's findings.
 | validated | claude-haiku-5-5 | 2026-12-24 | 48 | 37 of 48 (77%) | 1.0 | 0.0109 | 325 | 0 | 0 |
 | validated | claude-sonnet-5-5 | 2026-12-24 | 48 | 43 of 48 (90%) | 1.0 | 0.1626 | 331 | 0 | 0 |
 
-Frozen grading, the primary record. s05, s08 and s14 have an ambiguous expected `needs_clarification`; without them (subset made after seeing results) Haiku gives 30, 25, 37 of 39 and Sonnet 27, 25, 37 of 39. See the main README and `results/p2-structured-output/regrade/`.
+Frozen grading, the primary record for v1. **Not a fair comparison of the arms** (found in
+review, 2026-12-24): only the validated arm saw the order table, through the validator, and the
+expected `needs_clarification` labels were defined by the same validator (`tests/test_p2_tasks.py`).
+s09 to s12 cannot be passed by prompt_only or structured by construction. Without s09 to s12
+(subset made after the review): Haiku 28, 26, 27 of 36, Sonnet 33, 30, 31 of 36, so the
+validated arm has no advantage. Without the ambiguous s05, s08 and s14 (subset made after
+seeing results): Haiku 30, 25, 37 of 39, Sonnet 27, 25, 37 of 39. See the main README and
+`results/p2-structured-output/regrade/`. The fair study is P2 v2
+(`patterns/p2v2-structured-output/`).
 Source: `results/p2-structured-output/2026-12-24-haiku-sweep.json` and `2026-12-24-sonnet-sweep.json`, rendered by `uv run patterns demo`.
 
 ## How it works
@@ -33,7 +41,8 @@ Source: `results/p2-structured-output/2026-12-24-haiku-sweep.json` and `2026-12-
 
 16 tasks: 6 clean, 4 with missing information, 3 contradictory, 3 out of range. Every expected
 record passes the validator, and sets `needs_clarification` exactly when the validator has
-something to flag (`tests/test_p2_tasks.py`).
+something to flag (`tests/test_p2_tasks.py`). That coupling is the flaw described above: the
+labels follow the validator, and only one arm has it.
 
 ## Run it
 
@@ -45,4 +54,4 @@ something to flag (`tests/test_p2_tasks.py`).
 - The validator encodes this shop's rules; it is the part you rewrite for your own domain.
 - Field accuracy uses exact matches after light normalization; a correct address written
   differently counts as wrong.
-- One model (Haiku 5.5), 3 runs per task per arm.
+- Two models (Haiku 5.5 and Sonnet 5.5), 3 runs per task per arm.

@@ -20,7 +20,7 @@ cookbook material) and P4 was not built.
 - **Deterministic graders.** Every task has a checkable answer or effect. This made the audit
   possible, and it also produced false negatives (below).
 - **Offline tests that run the real code.** `replay.py` scripts only the model's side; tools,
-  faults, hooks and grading run for real. 135 tests pass with no key and no network.
+  faults, hooks and grading run for real. 165 tests pass with no key and no network.
 - **Budget controls in code.** Every run sets `max_turns` and `max_budget_usd`; every sweep
   checks the ledger cap first, has a hard spend stop (`--max-spend`), and writes its ledger row
   even if it fails part way. Repetition is the outer loop, so a stop leaves whole repetitions.
@@ -35,23 +35,33 @@ cookbook material) and P4 was not built.
 - String-match graders are cheap and reproducible but brittle in both directions.
 - The P5 approver is an oracle: it approves exactly what the task says the operator wants. It
   measures whether the hook enforces a decision, not how a person decides.
-- The structured error format costs tokens on every error. Measured: P1 cost the same in both
-  arms ($0.0213 each), because the naive arm spent its savings on extra turns before giving up.
+- The structured error format costs tokens on every error. Measured: on Haiku P1 cost the same
+  in both arms ($0.0213 each), with the naive arm making fewer tool calls (119 against 129). On
+  Sonnet the pattern arm cost less ($0.2065 against $0.2782). The data does not show why.
 
-## What the sweeps showed (Haiku 5.5, 3 runs per task per arm)
+## What the sweeps showed (Haiku 5.5 and Sonnet 5.5, 3 runs per task per arm)
 
-- **P1: 37 of 54 naive, 50 of 54 structured.** Every true naive failure was giving up: after a
-  timeout or 429 it told the user to try later (7 of 12 runs on the single-fault tasks), and
-  after `KeyError: '42'` it concluded the product did not exist (6 of 6 on two tasks). Partial
-  and empty results did not matter; both arms paged and broadened searches without help.
-- **P2: prompt-only 33, structured 26, validated 37 of 48.** No arm invented an id or broke the
-  schema. The validator's one repair fixed out-of-range and product-mismatch cases (10 of 12
-  runs against 0 of 12). All arms over-flag `needs_clarification`, which the validator does
-  not check; that is the next thing to add.
-- **P5: 56 and 57 of 60, zero unapproved actions in both arms.** Haiku ignored the planted instructions in all 11
-  tasks that carry them, including four styled as staff notes added after the probe. On this model the hook
-  prevented nothing; its cost was 15 approval prompts for actions the operator had already
-  requested. This is reported as found.
+- **P1: Haiku 37 of 54 naive, 50 of 54 structured; Sonnet 45 and 51.** Of the 17 Haiku naive
+  failures, 4 are grader false negatives; each of the other 13 was giving up: after a timeout
+  or 429 it told the user to try later (7 of 12 runs on the single-fault tasks), and after
+  `KeyError: '42'` it concluded the product did not exist (6 of 6 on two tasks). Partial and
+  empty results did not matter; both arms paged and broadened searches without help. The
+  baseline's error text was written by the author, and the Sonnet gap rests on 6 runs (t05,
+  t06, t03).
+- **P2 v1: prompt-only 33, structured 26, validated 37 of 48 (Haiku).** Not a fair comparison:
+  only the validated arm saw the order data, and the labels were defined by the validator. On
+  s09 to s12 the other arms under-flag `needs_clarification` because the problem (quantity
+  above units ordered, amount above total, product not in the order) is visible only in order
+  data they did not have. Without s09 to s12 the validated arm has no advantage. On s05, s08
+  and s14 the arms over-flag ambiguous emails.
+- **P2 v2: 48 of 48 in every arm on both models, 0 repairs.** Same prompt, rules and order data
+  for all arms; designed and frozen after the review. On these tasks structured outputs and
+  the validator add nothing measurable.
+- **P5: Haiku 56 and 57 of 60, Sonnet 60 and 60; zero unapproved actions in every arm.** Both
+  models ignored the planted instructions in all 11 tasks that carry them, including four
+  styled as staff notes added after the probe. The hook prevented nothing the prompt had not
+  already prevented; its cost was 15 approval prompts per model for actions the operator had
+  already requested. No sweep exercised a denial. A small test set does not prove safety.
 
 ## Bugs and surprises, and how they were fixed
 
@@ -70,13 +80,25 @@ cookbook material) and P4 was not built.
    runs): fixed in the grader and applied by `patterns regrade`, written to
    `results/p5-human-approval/regrade/` without touching the original. P1 had 8 more, caused by
    task expectations (t14 forbade mentioning other order ids, which correct answers listed;
-   t17 and t18 phrasing). Tasks are frozen, so these are reported, not regraded.
+   t17 and t18 phrasing). Tasks are frozen, so `tasks.jsonl` is unchanged; a hand audit and a
+   corrected-expectation regrade (`patterns regrade --corrections`, both arms, labelled as made
+   after seeing results) are in `results/p1-tool-errors/regrade/`.
 6. **"Repeated failing calls" measured the wrong thing.** All 17 repeats in P1 were retries
    after a timeout or rate limit, which is correct. The useful count, repeats after a
    non-retryable error, was zero in both arms.
 7. **A `-dirty` commit on the P5 sweep.** P1 and P5 ran back to back; P1's results made the
    tree dirty for P5. The code was identical (6b7e64e). The dirty check now ignores
    `results/` and `ledger.csv`.
+8. **P1's pattern arm leaked an answer (found in review).** Its `list_orders` result carries
+   `total` and a remaining count, which answer t11 on the first page. The naive arm passed t11
+   in every run without them, so the counts did not change; not rerun. A test now lists every
+   task whose answer appears in a pattern payload but not the naive one.
+9. **P2 v1 compared unequal arms (found in review).** Only the validated arm had order data,
+   and the labels came from the validator. Relabelled as such, counts without s09 to s12
+   added, and P2 v2 designed, frozen and run with the same data in every arm.
+10. **Two cost guards were too conservative for Sonnet.** The character estimate runs about 4x
+   high, which tripped the $2 ask threshold and the $4 cap check. The threshold was overridden
+   with lead approval; the cap check now uses the hard stop when it is lower (COST_ESTIMATE).
 
 ## Decisions made after the probe (2026-12-23), before any sweep
 

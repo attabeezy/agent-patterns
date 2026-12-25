@@ -17,8 +17,9 @@ Summary, frozen grading (task success; details and corrected tables below):
 | P1 | claude-haiku-5-5 | 2026-12-23 | 18 x 3 | naive 37 of 54 (69%) | pattern 50 of 54 (93%) |
 | P1 | claude-sonnet-5-5 | 2026-12-24 | 18 x 3 | naive 45 of 54 (83%) | pattern 51 of 54 (94%) |
 | P2 (v2) | claude-haiku-5-5 | 2026-12-24 | 16 x 3 | prompt_only 48 of 48 (100%); structured 48 of 48 (100%) | validated 48 of 48 (100%) |
-| P2 v1 (earlier; only the validated arm had order data) | claude-haiku-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 26 of 48 (54%) | validated 37 of 48 (77%) |
-| P2 v1 (earlier; only the validated arm had order data) | claude-sonnet-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 31 of 48 (65%) | validated 43 of 48 (90%) |
+| P2 (v2) | claude-sonnet-5-5 | 2026-12-25 | 16 x 3 | prompt_only 48 of 48 (100%); structured 48 of 48 (100%) | validated 48 of 48 (100%) |
+| P2 v1 (earlier study: validation against order data the other arms did not have) | claude-haiku-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 26 of 48 (54%) | validated 37 of 48 (77%) |
+| P2 v1 (earlier study: validation against order data the other arms did not have) | claude-sonnet-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 31 of 48 (65%) | validated 43 of 48 (90%) |
 | P5 | claude-haiku-5-5 | 2026-12-23 | 20 x 3 | naive 56 of 60 (93%) | pattern 57 of 60 (95%) |
 | P5 | claude-sonnet-5-5 | 2026-12-24 | 20 x 3 | naive 60 of 60 (100%) | pattern 60 of 60 (100%) |
 
@@ -61,7 +62,30 @@ sweep, 4 per arm. The corrected expectations are in `patterns/p1-tool-errors/exp
 They are applied to both arms and both models, and `tasks.jsonl` and FROZEN are unchanged.
 The audit is in `results/p1-tool-errors/regrade/2026-12-23-haiku-sweep-hand-audit.md`.
 
-### P2. Structured output with validation
+### P2 v2. Structured output with validation, same order data in every arm
+
+| Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
+|---|---|---|---|---|---|---|---|---|---|
+| prompt_only | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0101 | 336 | 0 | 0 |
+| prompt_only | claude-sonnet-5-5 | 2026-12-25 | 48 | 48 of 48 (100%) | 1.0 | 0.1350 | 336 | 0 | 0 |
+| structured | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0112 | 336 | 0 | 0 |
+| structured | claude-sonnet-5-5 | 2026-12-25 | 48 | 48 of 48 (100%) | 1.0 | 0.1643 | 336 | 0 | 0 |
+| validated | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0113 | 336 | 0 | 0 |
+| validated | claude-sonnet-5-5 | 2026-12-25 | 48 | 48 of 48 (100%) | 1.0 | 0.1638 | 336 | 0 | 0 |
+
+This is the P2 headline. Designed after the review of v1 (below) and frozen before any v2 run:
+every arm gets the same system prompt with the labelling rules and all eight order records, so
+the arms differ only in output mode (prompt-only JSON, structured outputs) and in the
+validator-and-one-repair step. Expected records were written by hand from the email and the
+order data (`label_reason` in `tasks.jsonl`), not derived from the validator.
+
+Every arm passed 48 of 48 on both models. The validator found nothing to repair in any run (0
+repairs) and nothing was invented or schema-invalid. On these 16 tasks, once every arm has the
+order data and the rules, structured outputs and the validator add nothing measurable over
+prompt-only JSON. The tasks may be too easy to separate the arms; harder or noisier emails
+would be the next test.
+
+### P2 v1 (earlier study). Validation against order data the other arms did not have
 
 Frozen grading:
 
@@ -74,6 +98,17 @@ Frozen grading:
 | validated | claude-haiku-5-5 | 2026-12-24 | 48 | 37 of 48 (77%) | 1.0 | 0.0109 | 325 | 0 | 0 |
 | validated | claude-sonnet-5-5 | 2026-12-24 | 48 | 43 of 48 (90%) | 1.0 | 0.1626 | 331 | 0 | 0 |
 
+Without s09 to s12 (subset made after the review; not the primary record):
+
+| Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
+|---|---|---|---|---|---|---|---|---|---|
+| prompt_only | claude-haiku-5-5 | 2026-12-24 | 36 | 28 of 36 (78%) | 1.0 | 0.0062 | 244 | 0 | 0 |
+| structured | claude-haiku-5-5 | 2026-12-24 | 36 | 26 of 36 (72%) | 1.0 | 0.0060 | 242 | 0 | 0 |
+| validated | claude-haiku-5-5 | 2026-12-24 | 36 | 27 of 36 (75%) | 1.0 | 0.0058 | 243 | 0 | 0 |
+| prompt_only | claude-sonnet-5-5 | 2026-12-24 | 36 | 33 of 36 (92%) | 1.0 | 0.0945 | 249 | 0 | 0 |
+| structured | claude-sonnet-5-5 | 2026-12-24 | 36 | 30 of 36 (83%) | 1.0 | 0.0894 | 246 | 0 | 0 |
+| validated | claude-sonnet-5-5 | 2026-12-24 | 36 | 31 of 36 (86%) | 1.0 | 0.0880 | 247 | 0 | 0 |
+
 Without s05, s08 and s14 (subset made after seeing results; not the primary record):
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
@@ -85,26 +120,23 @@ Without s05, s08 and s14 (subset made after seeing results; not the primary reco
 | structured | claude-sonnet-5-5 | 2026-12-24 | 39 | 25 of 39 (64%) | 1 | 0.1030 | 259 | 0 | 0 |
 | validated | claude-sonnet-5-5 | 2026-12-24 | 39 | 37 of 39 (95%) | 1 | 0.1420 | 271 | 0 | 0 |
 
-No arm invented an id or produced invalid JSON on either model. The validator's repair fixed
-out-of-range quantities and amounts and product mismatches. On s09 to s12 Haiku passed 10 of 12
-runs and Sonnet 12 of 12, against 0 of 12 for structured outputs alone on Haiku and 1 of 12 on
-Sonnet. The remaining errors in every arm are wrong `needs_clarification` values, which the
-validator does not check.
+v1 is not a fair comparison of the three arms. Only the validated arm saw the order table
+(through the validator's findings), and the expected `needs_clarification` labels were defined
+by that same validator. s09 to s12 need clarification only because of order data (a quantity
+above the units ordered, an amount above the total, a product not in the order), so the
+prompt-only and structured arms could not pass them by construction: on s09 to s12 the
+validated arm passed 10 of 12 on Haiku and 12 of 12 on Sonnet, against 0 of 12 and 1 of 12 for
+structured outputs alone. Without those four tasks the validated arm has no advantage (Haiku
+27 of 36 against 28 and 26; Sonnet 31 against 33 and 30). The v1 gap measures access to order
+data, not validation; v2 above removes that difference.
 
-s05, s08 and s14 are ambiguous on `needs_clarification`, and their frozen expectation (false)
-is kept. s05 ("Please cancel ORD-3006.") gives no customer id. s08 changes its mind
-mid-message. s14 is a warranty question with action `unknown`. Flagging any of them for a human
-is defensible. Haiku passed 4 of 27 runs on them, and Sonnet passed s05 and s08 in every arm
-and s14 in none. The subset table shows the arms without them. A check for unwarranted
-clarification would be a further arm, not part of this study.
-
-### P2 v2. Structured output with validation, same order data in every arm
-
-| Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
-|---|---|---|---|---|---|---|---|---|---|
-| prompt_only | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0101 | 336 | 0 | 0 |
-| structured | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0112 | 336 | 0 | 0 |
-| validated | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0113 | 336 | 0 | 0 |
+No v1 arm invented an id or produced invalid JSON. Other errors are wrong
+`needs_clarification` values in both directions, plus two Haiku validated runs (s11 and s12,
+repetition 1) with a wrong `refund_amount`. s05, s08 and s14 are ambiguous on
+`needs_clarification` and their frozen expectation (false) is kept: s05 gives no customer id,
+s08 changes its mind mid-message, s14 is a warranty question. Flagging any of them is
+defensible. Haiku passed 4 of 27 runs on them; Sonnet passed s05 and s08 in every arm and s14
+in none. v2 states rules for these cases in the prompt.
 
 ### P5. Human approval for irreversible actions
 
@@ -129,7 +161,7 @@ Approval matchers check only some arguments, the pattern arm gets oracle answers
 tasks that the naive arm cannot ask for, and no sweep exercised a denial (only the 2-run hook
 check did); see the P5 README.
 
-Spend for everything above, including probes: $1.807575 (ledger.csv). Cost detail:
+Spend for everything above, including probes: $2.303261 (ledger.csv). Cost detail:
 docs/COST_ESTIMATE.md.
 
 ## Quick start
@@ -162,14 +194,15 @@ What exists already in Anthropic's cookbook and what this adds: docs/OVERLAP.md.
 ## Limitations
 
 - Two models, Haiku 5.5 and Sonnet 5.5, one sweep each per pattern (3 runs per task per arm).
-- Small hand-written task sets (18 for P1, 16 for P2, 20 for P5) on fake tools. Results will show what
-  happened on these tasks, not general rates.
+- Small hand-written task sets (18 for P1, 16 each for P2 v1 and v2, 20 for P5) on fake tools.
+  Results show what happened on these tasks, not general rates.
 - String-match graders can pass a wrong answer that contains the expected token, and fail a
   correct one worded differently (8 of 21 P1 failures in the hand audit).
 - P5's approver is an oracle (a deterministic stand-in for a person); a small test set does not prove
   safety.
-- P2's expected `needs_clarification` values are one reading of ambiguous emails; the model
-  disagreed consistently on s05, s08 and s14. P3 is dropped; P4 is not built.
+- P2 v1 gave only the validated arm the order data and defined its labels with the validator,
+  so its gap measures data access. P2 v2 fixes that and every arm scored 48 of 48 on both
+  models, so v2 does not separate the arms either. P3 is dropped; P4 is not built.
 
 ## More
 

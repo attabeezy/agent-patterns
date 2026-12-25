@@ -30,7 +30,9 @@ STUDIES: dict[str, dict[str, Any]] = {
     },
     "p2-structured-output": {
         "title": "P2. Structured output with validation",
-        "summary": "P2 v1 (earlier; only the validated arm had order data)",
+        "summary": (
+            "P2 v1 (earlier study: validation against order data the other arms did not have)"
+        ),
         "arms": ["prompt_only", "structured", "validated"],
         "counters": [
             ("Fields correct (7 per run)", "fields_correct"),
