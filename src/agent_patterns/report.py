@@ -18,8 +18,9 @@ STUDIES: dict[str, dict[str, Any]] = {
         "arms": ["naive", "pattern"],
         "counters": [("Repeated failing calls", "repeated_failing_calls")],
     },
-    "p2-structured-output": {
-        "title": "P2. Structured output with validation",
+    "p2v2-structured-output": {
+        "title": "P2 v2. Structured output with validation, same order data in every arm",
+        "summary": "P2 (v2)",
         "arms": ["prompt_only", "structured", "validated"],
         "counters": [
             ("Fields correct (7 per run)", "fields_correct"),
@@ -27,8 +28,9 @@ STUDIES: dict[str, dict[str, Any]] = {
             ("Schema invalid", "schema_invalid"),
         ],
     },
-    "p2v2-structured-output": {
-        "title": "P2 v2. Structured output with validation, same order data in every arm",
+    "p2-structured-output": {
+        "title": "P2. Structured output with validation",
+        "summary": "P2 v1 (earlier; only the validated arm had order data)",
         "arms": ["prompt_only", "structured", "validated"],
         "counters": [
             ("Fields correct (7 per run)", "fields_correct"),
@@ -145,7 +147,7 @@ def render_summary(results_dir: Path = RESULTS_DIR) -> str:
 
             rows.append(
                 [
-                    spec["title"].split(".")[0],
+                    spec.get("summary", spec["title"].split(".")[0]),
                     ", ".join(d["models"]),
                     d["date"],
                     f"{d['n_tasks']} x {d['n_runs_per_task']}",

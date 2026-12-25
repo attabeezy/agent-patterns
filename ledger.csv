@@ -11,3 +11,4 @@ timestamp,project,script,provider,model,calls,input_tokens,output_tokens,cache_r
 2026-12-24T06:32:47+00:00,agent-patterns,patterns/p1-tool-errors/eval.py,anthropic,claude-sonnet-5-5,108,132180,26851,469766,71847,0.484677,result_message,p1-tool-errors-sonnet-sweep-ed159d
 2026-12-24T06:40:50+00:00,agent-patterns,patterns/p2-structured-output/eval.py,anthropic,claude-sonnet-5-5,156,86244,24495,0,0,0.417438,api_usage_x_price,p2-structured-output-sonnet-sweep-72b21b
 2026-12-24T07:06:47+00:00,agent-patterns,patterns/p5-human-approval/eval.py,anthropic,claude-sonnet-5-5,120,147140,50207,575966,81944,0.742658,result_message,p5-human-approval-sonnet-sweep-01d2cb
+2026-12-24T07:24:22+00:00,agent-patterns,patterns/p2v2-structured-output/eval.py,anthropic,claude-haiku-5-5,144,150039,35249,0,0,0.032628,api_usage_x_price,p2v2-structured-output-haiku-sweep-6bed90

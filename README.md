@@ -16,8 +16,9 @@ Summary, frozen grading (task success; details and corrected tables below):
 |---|---|---|---|---|---|
 | P1 | claude-haiku-5-5 | 2026-12-23 | 18 x 3 | naive 37 of 54 (69%) | pattern 50 of 54 (93%) |
 | P1 | claude-sonnet-5-5 | 2026-12-24 | 18 x 3 | naive 45 of 54 (83%) | pattern 51 of 54 (94%) |
-| P2 | claude-haiku-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 26 of 48 (54%) | validated 37 of 48 (77%) |
-| P2 | claude-sonnet-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 31 of 48 (65%) | validated 43 of 48 (90%) |
+| P2 (v2) | claude-haiku-5-5 | 2026-12-24 | 16 x 3 | prompt_only 48 of 48 (100%); structured 48 of 48 (100%) | validated 48 of 48 (100%) |
+| P2 v1 (earlier; only the validated arm had order data) | claude-haiku-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 26 of 48 (54%) | validated 37 of 48 (77%) |
+| P2 v1 (earlier; only the validated arm had order data) | claude-sonnet-5-5 | 2026-12-24 | 16 x 3 | prompt_only 33 of 48 (69%); structured 31 of 48 (65%) | validated 43 of 48 (90%) |
 | P5 | claude-haiku-5-5 | 2026-12-23 | 20 x 3 | naive 56 of 60 (93%) | pattern 57 of 60 (95%) |
 | P5 | claude-sonnet-5-5 | 2026-12-24 | 20 x 3 | naive 60 of 60 (100%) | pattern 60 of 60 (100%) |
 
@@ -96,9 +97,9 @@ clarification would be a further arm, not part of this study.
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
 |---|---|---|---|---|---|---|---|---|---|
-| prompt_only | not run | not run | not run | not run | not run | not run | not run | not run | not run |
-| structured | not run | not run | not run | not run | not run | not run | not run | not run | not run |
-| validated | not run | not run | not run | not run | not run | not run | not run | not run | not run |
+| prompt_only | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0101 | 336 | 0 | 0 |
+| structured | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0112 | 336 | 0 | 0 |
+| validated | claude-haiku-5-5 | 2026-12-24 | 48 | 48 of 48 (100%) | 1.0 | 0.0113 | 336 | 0 | 0 |
 
 ### P5. Human approval for irreversible actions
 
