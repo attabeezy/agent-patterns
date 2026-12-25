@@ -11,7 +11,8 @@ cookbook material) and P4 was not built.
 
 - **Change one thing per pattern.** P1 changes only how tool errors and results are formatted;
   P5 adds only a PreToolUse hook and an in-tool check; P2 adds structured outputs, then a
-  validator. Everything else is shared, so a difference in results has one cause.
+  validator. Everything else is shared, so a difference in results has one cause. P2 v1
+  broke this: only the validated arm had the order data (item 9 below); P2 v2 restores it.
 - **Local fake tools, deterministic faults.** SQLite and in-memory files, rebuilt per run.
   Faults fire on fixed call numbers, so both arms see the same failure on the same call.
 - **Tasks before patterns, frozen before sweeps.** Each `tasks.jsonl` and its consistency tests

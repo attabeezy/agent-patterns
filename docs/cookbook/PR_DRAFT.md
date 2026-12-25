@@ -38,8 +38,9 @@ Title: Proposal: notebook on tool error messages an agent can recover from
 
 > Agent code usually returns tool failures as raw exception text. In a 108-run comparison on
 > Haiku 5.5 with deterministic faults, returning cause, retryable and what to change raised
-> task success from 37 of 54 to 50 of 54 at the same cost; the naive agent's failures were all
-> giving up after a timeout, a 429 or an unhelpful `KeyError`. I would like to contribute a
+> task success from 37 of 54 to 50 of 54 at the same cost. Of the 17 naive failures, 4 were
+> grader false negatives; the other 13 were all giving up after a timeout, a 429 or an
+> unhelpful `KeyError`. I would like to contribute a
 > focused notebook (Agent SDK, in-process tools, no external services) that shows the pattern
 > and the fault injection. Existing notebooks return `f"Error: {e}"` from tools; #730 covers
 > retrying API calls, not tool results. Would this fit under `tool_use/`?

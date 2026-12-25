@@ -29,7 +29,7 @@ STUDIES: dict[str, dict[str, Any]] = {
         ],
     },
     "p2-structured-output": {
-        "title": "P2. Structured output with validation",
+        "title": "P2 v1 (earlier study, not a fair comparison; see README)",
         "summary": (
             "P2 v1 (earlier study: validation against order data the other arms did not have)"
         ),
@@ -69,9 +69,38 @@ def _table(headers: list[str], rows: list[list[str]]) -> str:
     return "\n".join(lines)
 
 
+def load_result(path: Path) -> dict[str, Any]:
+    return _with_raw_costs(json.loads(Path(path).read_text()), Path(path))
+
+
+def _with_raw_costs(doc: dict[str, Any], path: Path) -> dict[str, Any]:
+    """Attach per-arm cost summed from the raw runs, so the table rounds once (the saved
+    results round each arm's cost to 6 places, and rounding again to 4 can be off by one)."""
+    path = Path(path)
+    excluded = set(doc.get("excluded_tasks", []))
+    if doc.get("subset_of"):  # regrade/<stem>-excluding-...json: the source sweep's raw runs
+        raw = path.parent.parent / "raw" / f"{Path(doc['subset_of']).stem}.jsonl"
+    elif path.with_suffix(".jsonl").exists():  # regrade/<stem>-regraded.json and .jsonl
+        raw = path.with_suffix(".jsonl")
+    else:
+        raw = path.parent / "raw" / f"{path.stem}.jsonl"
+    if raw.exists():
+        sums: dict[str, float] = {}
+        for line in raw.read_text().splitlines():
+            r = json.loads(line)
+            if r["task_id"] in excluded:
+                continue
+            sums[r["arm"]] = sums.get(r["arm"], 0.0) + r["cost_usd"]
+        for row in doc.get("rows", []):
+            if row["arm"] in sums:
+                row["cost_usd_raw"] = sums[row["arm"]]
+    return doc
+
+
 def latest_results(study: str, results_dir: Path = RESULTS_DIR) -> list[dict[str, Any]]:
     """Newest non-probe result per model set, oldest model first (so Haiku before Sonnet)."""
-    docs = [json.loads(f.read_text()) for f in sorted((Path(results_dir) / study).glob("*.json"))]
+    files = sorted((Path(results_dir) / study).glob("*.json"))
+    docs = [_with_raw_costs(json.loads(f.read_text()), f) for f in files]
     newest: dict[tuple[str, ...], dict[str, Any]] = {}
     for d in docs:
         if not d.get("probe"):
@@ -99,8 +128,8 @@ def render_study(study: str, doc: dict[str, Any] | list[dict[str, Any]] | None) 
                     d["date"],
                     str(r["runs"]),
                     format_rate(r["passes"], r["runs"]),
-                    str(r["median_turns"]),
-                    f"{r['cost_usd']:.4f}",
+                    f"{float(r['median_turns']):.1f}",
+                    f"{r.get('cost_usd_raw', r['cost_usd']):.4f}",
                 ]
                 + [str(r["counters"].get(k, 0)) for _, k in spec["counters"]]
             )

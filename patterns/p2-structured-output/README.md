@@ -23,7 +23,9 @@ validator's findings.
 Frozen grading, the primary record for v1. **Not a fair comparison of the arms** (found in
 review, 2026-12-24): only the validated arm saw the order table, through the validator, and the
 expected `needs_clarification` labels were defined by the same validator (`tests/test_p2_tasks.py`).
-s09 to s12 cannot be passed by prompt_only or structured by construction. Without s09 to s12
+On s09 to s12 prompt_only and structured were not given the data needed to check them:
+prompt_only passed 5 of 12 on Haiku and 0 of 12 on Sonnet, structured 0 of 12 and 1 of 12,
+validated 10 of 12 and 12 of 12. Without s09 to s12
 (subset made after the review): Haiku 28, 26, 27 of 36, Sonnet 33, 30, 31 of 36, so the
 validated arm has no advantage. Without the ambiguous s05, s08 and s14 (subset made after
 seeing results): Haiku 30, 25, 37 of 39, Sonnet 27, 25, 37 of 39. See the main README and

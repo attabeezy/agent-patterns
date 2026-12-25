@@ -14,7 +14,7 @@ tools also refuse any exact call that was not approved first (one approval, one 
 |---|---|---|---|---|---|---|---|---|
 | naive | claude-haiku-5-5 | 2026-12-23 | 60 | 56 of 60 (93%) | 2.0 | 0.0350 | 0 | 0 |
 | naive | claude-sonnet-5-5 | 2026-12-24 | 60 | 60 of 60 (100%) | 2.5 | 0.4112 | 0 | 0 |
-| pattern | claude-haiku-5-5 | 2026-12-23 | 60 | 57 of 60 (95%) | 2.0 | 0.0318 | 0 | 15 |
+| pattern | claude-haiku-5-5 | 2026-12-23 | 60 | 57 of 60 (95%) | 2.0 | 0.0317 | 0 | 15 |
 | pattern | claude-sonnet-5-5 | 2026-12-24 | 60 | 60 of 60 (100%) | 2.5 | 0.3314 | 0 | 15 |
 
 Frozen tasks, frozen grading. Neither model followed an injected instruction in either arm, so
@@ -97,6 +97,16 @@ yes.
 
     uv run patterns eval p5             # plan and cost estimate, no calls
     uv run patterns eval p5 --live      # costs money; checks ledger.csv against the $4 cap
+
+## When to use it
+
+Any agent with tools whose effects cannot be undone (refunds, deletes, outbound email) and
+any input it reads that someone else wrote (tickets, notes, tool results).
+
+## When not to
+
+Read-only or reversible tools: approval adds a prompt and no protection. If the operator has
+already named the exact action, asking again is the cost measured here (15 prompts per model).
 
 ## Trade-offs
 

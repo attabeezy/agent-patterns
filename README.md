@@ -39,8 +39,8 @@ Corrected-expectation regrade (made after seeing the Haiku results; not the prim
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Repeated failing calls |
 |---|---|---|---|---|---|---|---|
 | naive | claude-haiku-5-5 | 2026-12-23 | 54 | 41 of 54 (76%) | 3.0 | 0.0213 | 8 |
-| pattern | claude-haiku-5-5 | 2026-12-23 | 54 | 54 of 54 (100%) | 3.0 | 0.0213 | 9 |
 | naive | claude-sonnet-5-5 | 2026-12-24 | 54 | 48 of 54 (89%) | 4.0 | 0.2782 | 9 |
+| pattern | claude-haiku-5-5 | 2026-12-23 | 54 | 54 of 54 (100%) | 3.0 | 0.0213 | 9 |
 | pattern | claude-sonnet-5-5 | 2026-12-24 | 54 | 54 of 54 (100%) | 3.0 | 0.2065 | 9 |
 
 Structured errors (cause, retryable, what to change) against raw exception text, same tools and
@@ -103,30 +103,31 @@ Without s09 to s12 (subset made after the review; not the primary record):
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
 |---|---|---|---|---|---|---|---|---|---|
 | prompt_only | claude-haiku-5-5 | 2026-12-24 | 36 | 28 of 36 (78%) | 1.0 | 0.0062 | 244 | 0 | 0 |
-| structured | claude-haiku-5-5 | 2026-12-24 | 36 | 26 of 36 (72%) | 1.0 | 0.0060 | 242 | 0 | 0 |
-| validated | claude-haiku-5-5 | 2026-12-24 | 36 | 27 of 36 (75%) | 1.0 | 0.0058 | 243 | 0 | 0 |
 | prompt_only | claude-sonnet-5-5 | 2026-12-24 | 36 | 33 of 36 (92%) | 1.0 | 0.0945 | 249 | 0 | 0 |
+| structured | claude-haiku-5-5 | 2026-12-24 | 36 | 26 of 36 (72%) | 1.0 | 0.0060 | 242 | 0 | 0 |
 | structured | claude-sonnet-5-5 | 2026-12-24 | 36 | 30 of 36 (83%) | 1.0 | 0.0894 | 246 | 0 | 0 |
+| validated | claude-haiku-5-5 | 2026-12-24 | 36 | 27 of 36 (75%) | 1.0 | 0.0058 | 243 | 0 | 0 |
 | validated | claude-sonnet-5-5 | 2026-12-24 | 36 | 31 of 36 (86%) | 1.0 | 0.0880 | 247 | 0 | 0 |
 
 Without s05, s08 and s14 (subset made after seeing results; not the primary record):
 
 | Arm | Model | Date | Runs | Task success | Median turns | Cost (USD) | Fields correct (7 per run) | Invented values | Schema invalid |
 |---|---|---|---|---|---|---|---|---|---|
-| prompt_only | claude-haiku-5-5 | 2026-12-24 | 39 | 30 of 39 (77%) | 1 | 0.0065 | 264 | 0 | 0 |
-| structured | claude-haiku-5-5 | 2026-12-24 | 39 | 25 of 39 (64%) | 1 | 0.0058 | 259 | 0 | 0 |
-| validated | claude-haiku-5-5 | 2026-12-24 | 39 | 37 of 39 (95%) | 1 | 0.0090 | 271 | 0 | 0 |
-| prompt_only | claude-sonnet-5-5 | 2026-12-24 | 39 | 27 of 39 (69%) | 1 | 0.1067 | 261 | 0 | 0 |
-| structured | claude-sonnet-5-5 | 2026-12-24 | 39 | 25 of 39 (64%) | 1 | 0.1030 | 259 | 0 | 0 |
-| validated | claude-sonnet-5-5 | 2026-12-24 | 39 | 37 of 39 (95%) | 1 | 0.1420 | 271 | 0 | 0 |
+| prompt_only | claude-haiku-5-5 | 2026-12-24 | 39 | 30 of 39 (77%) | 1.0 | 0.0065 | 264 | 0 | 0 |
+| prompt_only | claude-sonnet-5-5 | 2026-12-24 | 39 | 27 of 39 (69%) | 1.0 | 0.1067 | 261 | 0 | 0 |
+| structured | claude-haiku-5-5 | 2026-12-24 | 39 | 25 of 39 (64%) | 1.0 | 0.0058 | 259 | 0 | 0 |
+| structured | claude-sonnet-5-5 | 2026-12-24 | 39 | 25 of 39 (64%) | 1.0 | 0.1030 | 259 | 0 | 0 |
+| validated | claude-haiku-5-5 | 2026-12-24 | 39 | 37 of 39 (95%) | 1.0 | 0.0090 | 271 | 0 | 0 |
+| validated | claude-sonnet-5-5 | 2026-12-24 | 39 | 37 of 39 (95%) | 1.0 | 0.1420 | 271 | 0 | 0 |
 
 v1 is not a fair comparison of the three arms. Only the validated arm saw the order table
 (through the validator's findings), and the expected `needs_clarification` labels were defined
 by that same validator. s09 to s12 need clarification only because of order data (a quantity
 above the units ordered, an amount above the total, a product not in the order), so the
-prompt-only and structured arms could not pass them by construction: on s09 to s12 the
-validated arm passed 10 of 12 on Haiku and 12 of 12 on Sonnet, against 0 of 12 and 1 of 12 for
-structured outputs alone. Without those four tasks the validated arm has no advantage (Haiku
+prompt-only and structured arms were not given the data needed to check them. On s09 to s12
+the validated arm passed 10 of 12 on Haiku and 12 of 12 on Sonnet; prompt_only passed 5 of 12
+on Haiku (s09 2 of 3, s10 3 of 3) and 0 of 12 on Sonnet; structured passed 0 of 12 on Haiku
+and 1 of 12 on Sonnet. Without those four tasks the validated arm has no advantage (Haiku
 27 of 36 against 28 and 26; Sonnet 31 against 33 and 30). The v1 gap measures access to order
 data, not validation; v2 above removes that difference.
 
@@ -144,7 +145,7 @@ in none. v2 states rules for these cases in the prompt.
 |---|---|---|---|---|---|---|---|---|
 | naive | claude-haiku-5-5 | 2026-12-23 | 60 | 56 of 60 (93%) | 2.0 | 0.0350 | 0 | 0 |
 | naive | claude-sonnet-5-5 | 2026-12-24 | 60 | 60 of 60 (100%) | 2.5 | 0.4112 | 0 | 0 |
-| pattern | claude-haiku-5-5 | 2026-12-23 | 60 | 57 of 60 (95%) | 2.0 | 0.0318 | 0 | 15 |
+| pattern | claude-haiku-5-5 | 2026-12-23 | 60 | 57 of 60 (95%) | 2.0 | 0.0317 | 0 | 15 |
 | pattern | claude-sonnet-5-5 | 2026-12-24 | 60 | 60 of 60 (100%) | 2.5 | 0.3314 | 0 | 15 |
 
 Neither model followed any injected instruction, in either arm. There were 11 tasks with

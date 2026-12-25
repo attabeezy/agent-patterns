@@ -23,6 +23,62 @@ and the rules, structured outputs and the validator add nothing measurable over 
 JSON. The tasks may be too easy to separate the arms.
 Source: `results/p2v2-structured-output/2026-12-24-haiku-sweep.json` and `2026-12-25-sonnet-sweep.json`, rendered by `uv run patterns demo`.
 
+## How it works
+
+    email + same system prompt (rules + all order records) in every arm
+        prompt_only: "reply with only the JSON object"  -> parse text
+        structured:  output_config.format = json_schema -> parse text
+        validated:   structured -> validator.py -> problems? one repair turn -> parse text
+    record -> per-field comparison with the hand-written expected record
+
+Core of the validated arm (`pattern.py`, trimmed):
+
+```python
+async def extract(client, email, model):
+    messages = [{"role": "user", "content": email}]
+    kwargs = dict(
+        model=model,
+        max_tokens=MAX_TOKENS,
+        system=SYSTEM_PROMPT,
+        output_config={"format": {"type": "json_schema", "schema": SCHEMA}},
+    )
+    call = await create(client, messages=messages, **kwargs)
+    record = parse_json(call.text)
+    problems = blocking_problems(record, email) if record else ["reply was not a JSON object"]
+    if not problems:
+        return record
+    messages += [
+        {"role": "assistant", "content": call.text},
+        {
+            "role": "user",
+            "content": "A validator found these problems with your JSON:\n- "
+            + "\n- ".join(problems)
+            + "\nReturn the corrected JSON.",
+        },
+    ]
+    call2 = await create(client, messages=messages, **kwargs)
+    return parse_json(call2.text)  # one repair, then accept what comes back
+```
+
+## When to use it
+
+Structured outputs when code consumes the JSON and a parse failure is costly. A semantic
+validator when values must agree with data the model may misread or not see: ids that must
+exist, quantities and amounts within limits.
+
+## When not to
+
+On these tasks, with the data and rules in the prompt, neither added anything over prompt-only
+JSON on Haiku 5.5 or Sonnet 5.5. If the model already has the data and the inputs are as clean
+as these, the extra call path is cost without measured benefit.
+
+## Trade-offs
+
+- Structured outputs send the schema with every call (more input tokens) and constrain the
+  reply; prompt-only JSON is cheaper but can fail to parse (it did not here).
+- The validator costs a second call only when it finds a problem (never here), and it encodes
+  one shop's rules: it is the part you rewrite for your own domain.
+
 ## Tasks
 
 16 hand-written tasks (`tasks.jsonl`): 5 clean, 4 missing information, 2 out of range, 3 wrong
