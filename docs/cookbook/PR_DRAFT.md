@@ -60,8 +60,12 @@ versions on six tasks and reports what changed.
 Most tool examples return `f"Error: {e}"`. With that text the model cannot tell a bad input
 from a missing record from a short outage. In a larger run of the same setup (18 tasks, 3 runs
 each per arm, Haiku 5.5), structured errors raised task success from 37 of 54 to 50 of 54 at
-equal cost. Every naive failure was the agent giving up: telling the user to try later after a
-timeout or 429, or concluding that a product did not exist after `KeyError: '42'`.
+equal cost. Of the 17 naive failures, 4 were grader false negatives (correct answers worded
+differently, audited by the builder agent, Claude, not a human). Each of the other 13 was the
+agent giving up: telling the user to try later after a timeout or 429, or concluding that a
+product did not exist after `KeyError: '42'`. One flaw: the measured pattern arm's
+`list_orders` result carried the order total, the answer to one task; the naive arm passed that
+task in every run anyway, and the notebook leaves the total out.
 
 ### How to test
 

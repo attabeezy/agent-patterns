@@ -83,3 +83,17 @@ plain error is enough. Structured errors also do not replace input validation in
   expected number would pass; the tasks avoid this where possible.
 - Current models may handle raw errors well, leaving no gap. That would be reported as found.
 - Offline tests use hand-written fixtures for the model side; they test the code, not the model.
+- The pattern arm's `list_orders` result leaks the answer to t11 ("how many orders in
+  total?"): it carries `total`, and its `what_to_change` text gives the remaining count, both
+  on the first page (`pattern.py`, found in review on 2026-12-24). Measured impact is zero:
+  the naive arm, which gets neither, passed t11 in every run on both models. The sweeps are
+  not rerun; `tests/test_p1_tasks.py::test_pattern_payloads_leak_only_the_known_total` lists
+  every task whose answer appears in a first-page pattern payload but not in the naive one.
+- The naive baseline's error text was written by the author, so it could be a strawman. For
+  example it returns `KeyError: '42'` for a format error, where a real API might say more. The
+  Sonnet gap rests on t05 and t06 (5 runs, the naive agent concluded the sku did not exist
+  after the KeyError) and t03 (1 run, gave up after a 429). Per-repetition spread is zero on
+  Sonnet: naive passed 15, 15 and 15 of 18 per repetition, the pattern 17, 17 and 17.
+- "No repeated call after a non-retryable error" is computed by
+  `uv run python patterns/p1-tool-errors/repeats.py results/p1-tool-errors/raw/traces-<stem>`:
+  0 in 54 runs per arm on both models.

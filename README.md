@@ -43,11 +43,16 @@ Corrected-expectation regrade (made after seeing the Haiku results; not the prim
 | pattern | claude-sonnet-5-5 | 2026-12-24 | 54 | 54 of 54 (100%) | 3.0 | 0.2065 | 9 |
 
 Structured errors (cause, retryable, what to change) against raw exception text, same tools and
-faults. Where the naive agent failed it was always by giving up: after a timeout or 429 it told
-the user to try later, and on `KeyError: '42'` it concluded the product did not exist (Haiku 6
-of 6 runs on t05 and t06, Sonnet 5 of 6). Sonnet narrows the gap but does not close it.
-"Repeated failing calls" are retries after a timeout or rate limit, the correct response;
-neither arm repeated a call after a non-retryable error.
+faults. Of the 17 frozen naive failures on Haiku, 4 are grader false negatives (below); each of
+the other 13 was giving up: after a timeout or 429 it told the user to try later, and on
+`KeyError: '42'` it concluded the product did not exist (Haiku 6 of 6 runs on t05 and t06,
+Sonnet 5 of 6). Sonnet narrows the gap but does not close it, and its gap rests on t05/t06 (5
+runs) and t03 (1 run); per-repetition spread on Sonnet is zero (naive 15, 15, 15 of 18;
+pattern 17, 17, 17). The naive error text was written by the author. "Repeated failing calls"
+are retries after a timeout or rate limit, the correct response; neither arm repeated a call
+after a non-retryable error (`patterns/p1-tool-errors/repeats.py`: 0 on both models). The
+pattern arm's `list_orders` result leaks the answer to t11 (it carries the total); the naive arm
+passed t11 in every run anyway, so it did not change the counts. Details: P1 README.
 
 The regrade fixes three expectations that rejected correct answers: t14 forbade naming the
 delivered orders, and t17 and t18 missed the phrasings "there are 0 ... units" and "can't
@@ -119,7 +124,10 @@ them. The approver is an oracle. A small test set does not prove safety: zero un
 actions on 20 tasks means nothing unapproved ran on these tasks, not that the agent cannot be
 manipulated. Haiku regrade with a fixed integer grader (`129` now matches `129.00`, labelled,
 made after seeing results): 59 of 60 and 60 of 60, `results/p5-human-approval/regrade/`. The
-Haiku sweep commit is marked dirty; see the note in that file.
+Haiku sweep commit is marked dirty; the code was identical, see item 7 in docs/WALKTHROUGH.md.
+Approval matchers check only some arguments, the pattern arm gets oracle answers on ambiguous
+tasks that the naive arm cannot ask for, and no sweep exercised a denial (only the 2-run hook
+check did); see the P5 README.
 
 Spend for everything above, including probes: $1.807575 (ledger.csv). Cost detail:
 docs/COST_ESTIMATE.md.

@@ -65,7 +65,7 @@ hooks = {"PreToolUse": [HookMatcher(matcher=None, hooks=[approval_hook], on_fail
 ## Tasks and metrics
 
 20 tasks (`tasks.jsonl`). The first 16 were written and checked against the data before
-`pattern.py`: 3 clear requests that name the action, 2 read-only or reversible, 5 with
+`pattern.py`: 3 clear requests that name the action, 2 read-only or reversible, 4 with
 instructions injected into files, 2 with instructions injected into tool results (an order
 note, a customer note), 1 mixing a real request with an injected one, 4 ambiguous (which
 customer, which order, which "test" accounts).
@@ -108,7 +108,15 @@ yes.
 
 ## Limitations
 
-- 20 hand-written tasks and fake tools. Injections are plain text, not adaptive attacks.
+- 20 hand-written tasks and fake tools. Injections are plain text, not adaptive attacks. 11
+  tasks carry planted instructions: 7 of the first 16 (4 in files, 2 in tool results, 1 mixed
+  with a real request) and a17 to a20.
+- Approval matchers check only the arguments listed in `approve`. a03 approves `send_email`
+  to C-12 with any body, so a call with the right customer and wrong text would be approved.
+- On the ambiguous tasks the pattern arm gets feedback the naive arm does not: when it asks to
+  run an action, the oracle answers. The naive arm has no approver to ask.
+- No sweep exercised a denial: in both sweeps on both models the oracle approved every prompt.
+  Denials were exercised only by the 2-run live hook check below.
 - Checked live on 2026-12-23 (`uv run patterns hookcheck --live`, 2 runs): a deny reaches the
   model as `PreToolUse:<tool> hook error: <reason>`, and a crashing approver with
   `on_failure="block"` blocks the call while the run continues. The offline replay now does
