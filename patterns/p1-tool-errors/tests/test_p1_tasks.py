@@ -153,3 +153,19 @@ def test_pattern_payloads_leak_only_the_known_total():
                 ):
                     leaks.add(t["id"])
     assert leaks == {"t11"}
+
+
+def test_repeats_after_non_retryable(tmp_path):
+    from p1_tool_errors.repeats import repeats_after_non_retryable
+
+    rows = [
+        {"type": "tool_call", "tool_name": "get_stock", "args_sha256": "a", "tool_use_id": "1"},
+        {"type": "tool_result", "tool_use_id": "1", "is_error": True, "content": "KeyError: '42'"},
+        {"type": "tool_call", "tool_name": "get_stock", "args_sha256": "a", "tool_use_id": "2"},
+        {"type": "tool_call", "tool_name": "get_order", "args_sha256": "b", "tool_use_id": "3"},
+        {"type": "tool_result", "tool_use_id": "3", "is_error": True, "content": "TimeoutError"},
+        {"type": "tool_call", "tool_name": "get_order", "args_sha256": "b", "tool_use_id": "4"},
+    ]
+    f = tmp_path / "t01-naive-0.jsonl"
+    f.write_text("\n".join(json.dumps(r) for r in rows))
+    assert repeats_after_non_retryable(f) == 1  # the KeyError repeat; the timeout retry is fine
