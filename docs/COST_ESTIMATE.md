@@ -58,14 +58,25 @@ estimate by about 4x). Two guards used that estimate:
   without `--max-spend` the estimate is still the plan, and a hard stop that would cross $4 is
   still refused (`tests/test_harness.py::test_check_cap_uses_hard_stop_when_set`).
 
-## Sonnet 5.5 projection (same tokens, Sonnet prices: $2 / $10, cache read $0.20, write $2.50)
+## Sonnet 5.5 projection (same tokens, Sonnet prices: $2 / $10, cache read $0.10, write $2.50)
 
 | Pattern | Runs | Projected cost |
 |---|---|---|
-| P1 | 108 | $0.85 |
-| P5 | 120 | $1.34 |
+| P1 | 108 | $0.80 |
+| P5 | 120 | $1.27 |
 | P2 | 144 | $0.54 |
-| All three | 372 | $2.73 |
+| All three | 372 | $2.61 |
+
+Correction (2026-12-25): this projection first used $0.20 per MTok for Sonnet 5.5 cache reads
+($0.85 for P1, $1.34 for P5, $2.73 in all). Sonnet 5.5 cache reads cost $0.10 (0.05x input);
+the per-model `costUSD` in every live trace matches $0.10, and Haiku 5.5 cache reads $0.01
+(0.1x). `prices.py` now has a per-model cache-read price. Recorded costs come from the CLI's
+`total_cost_usd` (P1, P5) or from API usage with no cache tokens (P2), so no recorded cost
+changes. Some figures below quote the old projection ($1.34 for P5) as it was used at the time.
+
+Token columns for Agent SDK runs sum `model_usage` over all models. Each CLI run also makes a
+small `claude-haiku-5-5` side call (about 1,200 input tokens), so the Sonnet rows' token counts
+include those Haiku tokens. Costs are unaffected: they are the CLI's own totals.
 
 This assumes Sonnet uses as many tokens as Haiku; Sonnet may think more, so treat these as a
 lower bound and keep `--max-spend` set. Remaining budget after the Haiku sweeps: about $3.84.
@@ -127,7 +138,8 @@ Method:
   answer). Real runs, especially naive arms, will take more.
 - Output: an assumed 300 tokens per turn, covering text, tool calls and adaptive thinking.
 - No prompt caching assumed, which overstates input cost if the CLI caches the prefix.
-- Prices: Haiku 5.5 $0.10 / $0.50 per MTok, Sonnet 5.5 $2 / $10 per MTok (DECISIONS.md).
+- Prices: Haiku 5.5 $0.10 / $0.50 per MTok, Sonnet 5.5 $2 / $10 per MTok (DECISIONS.md); cache
+  reads Haiku $0.01, Sonnet $0.10.
 
 ## First 5 runs per arm
 

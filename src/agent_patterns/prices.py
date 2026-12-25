@@ -7,10 +7,11 @@ Haiku 5.5 prices apply to prompts up to 100K tokens; this project stays far belo
 from __future__ import annotations
 
 PRICES_PER_MTOK: dict[str, dict[str, float]] = {
-    "claude-haiku-5-5": {"input": 0.10, "output": 0.50},
-    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00},
+    # cache_read: checked against the CLI's per-model costUSD in every trace (2026-12-25):
+    # Haiku 0.1x input, Sonnet 5.5 0.05x input ($0.10, cut from $0.20).
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_read": 0.10},
 }
-CACHE_READ_MULT = 0.1
 CACHE_WRITE_MULT = 1.25  # 5-minute TTL
 
 CHARS_PER_TOKEN = 4  # rough offline estimate, not a tokenizer
@@ -33,7 +34,7 @@ def cost_usd(
     total = (
         input_tokens * p["input"]
         + output_tokens * p["output"]
-        + cache_read_tokens * p["input"] * CACHE_READ_MULT
+        + cache_read_tokens * p["cache_read"]
         + cache_write_tokens * p["input"] * CACHE_WRITE_MULT
     )
     return total / 1_000_000

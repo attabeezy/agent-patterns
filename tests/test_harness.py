@@ -201,8 +201,14 @@ def test_prices():
     assert cost_usd("claude-haiku-5-5", 1_000_000, 1_000_000) == pytest.approx(0.60)
     assert cost_usd(
         "claude-sonnet-5-5", 1_000_000, 0, cache_read_tokens=1_000_000
-    ) == pytest.approx(2.2)
+    ) == pytest.approx(2.1)  # Sonnet 5.5 cache reads $0.10 per MTok
+    assert cost_usd("claude-haiku-5-5", 0, 0, cache_read_tokens=1_000_000) == pytest.approx(0.01)
     assert chars_to_tokens("abcde") == 2
+
+
+def test_price_table_reproduces_cli_cost_per_model():
+    """Sonnet entry from a live trace (results/p1-tool-errors, t01-naive-0, 2026-12-24)."""
+    assert cost_usd("claude-sonnet-5-5", 6, 160, 2574, 1485) == pytest.approx(0.0055819)
 
 
 def test_report_not_run_when_empty(tmp_path):
