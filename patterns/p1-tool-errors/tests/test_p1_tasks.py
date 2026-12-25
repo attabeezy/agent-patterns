@@ -126,3 +126,30 @@ def test_format_hints_do_not_leak_task_answers():
         hints.append(exc.value.what_to_change)
     ids = {"SKU-0042", "SKU-0010", "SKU-0043", "ORD-1006", "C-07", "C-05"}
     assert not any(i in h for h in hints for i in ids)
+
+
+def test_pattern_payloads_leak_only_the_known_total():
+    """Reviewer finding (2026-12-24): the pattern arm's list_orders payload carries ``total``,
+    which is t11's answer on the first page; the naive payload does not. Measured impact was
+    zero (naive passed t11 in every run), and the sweeps are not rerun. This test lists every
+    task whose answer appears in a first-page pattern payload but not in the naive one, so a
+    new leak fails here."""
+    import re
+
+    from p1_tool_errors import naive, pattern
+
+    leaks = set()
+    for t in TASKS:
+        for cust in set(re.findall(r"C-\d{2}", t["prompt"])):
+            try:
+                out = ToolEnv().list_orders(cust)
+            except F.ToolFault:
+                continue
+            p_text = json.dumps(pattern.format_outcome(out))
+            n_text = json.dumps(naive.format_outcome(out))
+            for n in needles(t):
+                if re.search(rf"\b{re.escape(n)}\b", p_text) and not re.search(
+                    rf"\b{re.escape(n)}\b", n_text
+                ):
+                    leaks.add(t["id"])
+    assert leaks == {"t11"}

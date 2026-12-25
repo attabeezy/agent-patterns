@@ -24,4 +24,6 @@ def test_notebook_draft_definitions_work(monkeypatch):
     page = json.loads(
         g["structured_format"](g["list_orders"](g["FaultPlan"](), "C-07"))["content"][0]["text"]
     )
-    assert page["partial"] and "8 more orders" in page["what_to_change"]
+    assert page["partial"] and "cursor='p2'" in page["what_to_change"]
+    # reviewer finding: no total and no remaining count, which would answer "how many orders?"
+    assert "total" not in page and not any(ch.isdigit() for ch in page["what_to_change"][:-6])
